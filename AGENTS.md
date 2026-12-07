@@ -2,6 +2,8 @@
 
 Notes for AI agents working in this repo. Build this up over time.
 
+Follow the shared [Coding Standards](https://github.com/mjcdata/ai-lab/blob/main/STANDARDS.md) alongside the repo-specific instructions below.
+
 ## What this repo is
 
 Home for the ESPN fantasy football league "The Fantasy Elite
