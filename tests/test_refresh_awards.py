@@ -1,11 +1,23 @@
 """Synthetic matchup records for the provenance and lineup checks."""
 
 from decimal import Decimal
+from io import BytesIO
+import json
+from pathlib import Path
+import shutil
+import sys
+from tempfile import TemporaryDirectory
+from urllib.parse import parse_qs, urlsplit
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
-from refresh_awards import LEAGUE, audit_side, audit_weeks, awards, bye_evidence, optimal_lineup
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
+
+from calculate_awards import awards
+from fetch_espn_data import LEAGUE
+import refresh_awards
 from render_awards import render
+from verify_weekly_lineups import audit_side, audit_weeks, bye_evidence, optimal_lineup
 
 
 def player(player_id, slot, week, points, eligible=None, source=0):
@@ -40,6 +52,39 @@ def payload(week, current=3, total=10):
 
 
 class RefreshTests(unittest.TestCase):
+    def test_cli_refresh_reproduces_archived_week_12_recap(self):
+        repo = Path(__file__).resolve().parents[1]
+        display_files = ('fantasy-elite-awards.html', 'README.md')
+
+        def mocked_espn(url, timeout):
+            parts = urlsplit(url)
+            self.assertEqual(parts.netloc, 'lm-api-reads.fantasy.espn.com')
+            self.assertIn('/seasons/2026/', parts.path)
+            self.assertEqual(timeout, 20)
+            week = int(parse_qs(parts.query)['scoringPeriodId'][0])
+            return BytesIO(json.dumps(payload(week, current=13)).encode())
+
+        with TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            for filename in display_files:
+                shutil.copyfile(repo / filename, root / filename)
+            report_path = root / 'report.json'
+            argv = ['refresh_awards.py', '--season', '2026', '--last-completed-week', '12',
+                    '--report', str(report_path), '--write-displays', '--include-results']
+            with (patch.object(sys, 'argv', argv),
+                  patch.object(refresh_awards, 'ROOT', root),
+                  patch('fetch_espn_data.urlopen', side_effect=mocked_espn) as request):
+                refresh_awards.main()
+
+            self.assertEqual(request.call_count, 12)
+            report = json.loads(report_path.read_text(encoding='utf-8'))
+            self.assertTrue(report['matchup_coverage_complete'])
+            self.assertFalse(report['regular_season_complete'])
+            self.assertEqual(report['reconciliation_counts'], {'exact': 24})
+            self.assertEqual(report['award_status']['Deepest Bench'], 'Historical bench coverage unverified')
+            for filename in display_files:
+                self.assertEqual((root / filename).read_bytes(), (repo / filename).read_bytes(), filename)
+
     def test_missing_independent_bench_holds_both_awards(self):
         report, games, teams = audit_weeks(2026, 1, payload)
         values = awards(report, games, teams)
