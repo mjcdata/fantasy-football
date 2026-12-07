@@ -1,0 +1,272 @@
+"""Synthetic matchup records for the provenance and lineup checks."""
+
+from decimal import Decimal
+import unittest
+from unittest.mock import Mock
+
+from refresh_awards import LEAGUE, audit_side, audit_weeks, awards, bye_evidence, optimal_lineup
+from render_awards import render
+
+
+def player(player_id, slot, week, points, eligible=None, source=0):
+    stats = [{'scoringPeriodId': week, 'statSourceId': source,
+              'statSplitTypeId': 1, 'appliedTotal': points}]
+    return {'playerId': player_id, 'lineupSlotId': slot, 'playerPoolEntry': {'player': {
+        'fullName': f'Player {player_id}', 'stats': stats, 'eligibleSlots': eligible or [slot],
+    }}}
+
+
+def side(team, week, entries, total):
+    return {'teamId': team, 'totalPoints': total, 'pointsByScoringPeriod': {str(week): total},
+            'rosterForCurrentScoringPeriod': {'entries': entries}}
+
+
+def payload(week, current=3, total=10):
+    return {
+        'seasonId': 2026, 'scoringPeriodId': week, 'id': LEAGUE,
+        'status': {'latestScoringPeriod': current, 'currentMatchupPeriod': current},
+        'settings': {
+            'rosterSettings': {'lineupSlotCounts': {'2': 1, '20': 1, '21': 1}},
+            'scheduleSettings': {'matchupPeriodCount': 14, 'matchupPeriods': {str(week): [week]}},
+        },
+        'teams': [{'id': 1, 'name': 'Home'}, {'id': 2, 'name': 'Away'}],
+        'schedule': [{
+            'id': week, 'matchupPeriodId': week, 'winner': 'HOME',
+            'home': side(1, week, [player(1, 2, week, 10), player(week + 2, 20, week, 20, [2]),
+                                  player(7, 21, week, 100, [2])], total),
+            'away': side(2, week, [player(2, 2, week, 5)], 5),
+        }],
+    }
+
+
+class RefreshTests(unittest.TestCase):
+    def test_missing_independent_bench_holds_both_awards(self):
+        report, games, teams = audit_weeks(2026, 1, payload)
+        values = awards(report, games, teams)
+        self.assertEqual(values['Best Offense'][0].summary, 'Home · 10.00 points')
+        for award in ('Coach of the Year', 'Deepest Bench'):
+            self.assertIn('Historical bench coverage unverified', values[award])
+
+    def test_turnover_uses_each_week_and_excludes_ir(self):
+        proof = {str(week): {'1': {'1': 2, str(week + 2): 20, '7': 21}, '2': {'2': 2}}
+                 for week in (1, 2)}
+        report, games, teams = audit_weeks(2026, 2, payload, proof)
+        self.assertEqual([home['possible'] for home, _ in games], [20, 20])
+        self.assertEqual(awards(report, games, teams)['Deepest Bench'][0].summary, 'Home · 40.00 bench points')
+        proof['1']['1'] = proof['2']['1']
+        _, games, _ = audit_weeks(2026, 2, payload, proof)
+        self.assertIsNone(games[0][0]['bench'])
+
+    def test_optimizer_accounts_for_flex_contention(self):
+        players = [([2, 23], 30), ([2], 28), ([4, 23], 24), ([4], 20), ([23], 15)]
+        self.assertEqual(optimal_lineup(players, [2, 4, 23]), 82)
+        self.assertEqual(optimal_lineup([([2], -3)], [2]), -3)
+        self.assertIsNone(optimal_lineup(players, [0, 4, 23]))
+
+    def test_starter_mismatch_and_rounding_report(self):
+        report, games, teams = audit_weeks(2026, 1, lambda week: payload(week, total=11))
+        self.assertEqual(report['reconciliation_exceptions'][0]['starter_delta'], '-1')
+        self.assertTrue(awards(report, games, teams)['Best Offense'].startswith('Incomplete'))
+        report, _, _ = audit_weeks(2026, 1, lambda week: payload(week, total='10.01'))
+        self.assertEqual(report['reconciliation_counts'], {'rounding': 1, 'exact': 1})
+
+    def test_incomplete_week_excluded_even_with_scores_and_winner(self):
+        report, games, teams = audit_weeks(2026, 2, lambda week: payload(week, current=2))
+        self.assertFalse(report['matchup_coverage_complete'])
+        self.assertEqual(len(games), 1)
+        self.assertIn('future', report['weeks'][1]['error'])
+        self.assertTrue(all(value.startswith('Incomplete')
+                            for value in awards(report, games, teams).values()))
+
+    def test_missing_actual_with_reconciled_total(self):
+        entries = [player(1, 2, 1, 0, source=1), player(3, 20, 1, 0, source=1)]
+        result = audit_side(side(1, 1, entries, 0), 1, {2: 1, 20: 1}, {'1': 2, '3': 20})
+        self.assertEqual(result['audit']['reconciliation'], 'exact')
+        self.assertFalse(result['audit']['starter_actuals_complete'])
+        self.assertIsNone(result['bench'])
+        self.assertIsNone(result['possible'])
+
+    def test_starter_ineligible_in_assigned_slot(self):
+        result = audit_side(side(1, 1, [player(1, 2, 1, 10, [4])], 10), 1, {2: 1}, {'1': 2})
+        self.assertFalse(result['audit']['valid_assignments'])
+        self.assertFalse(result['audit']['starter_actuals_complete'])
+
+    def test_nfl_evidence_explains_missing_without_inventing_actuals(self):
+        def read(week):
+            data = payload(week)
+            entries = data['schedule'][0]['home']['rosterForCurrentScoringPeriod']['entries']
+            for entry, nfl_team in zip(entries, (9, 0, 8)):
+                athlete = entry['playerPoolEntry']['player']
+                athlete['proTeamId'] = nfl_team
+                athlete['stats'] = []
+            return data
+
+        scoreboard = {'season': {'year': 2026, 'type': 2}, 'week': {
+            'number': 1, 'teamsOnBye': [{'id': '9', 'abbreviation': 'GB'}],
+        }, 'events': [{'id': 'one', 'status': {'type': {'completed': True}}}]}
+        game_log = regular_season_log({'two': {}})
+        report, _, _ = audit_weeks(2026, 1, read, read_nfl=lambda _: scoreboard,
+                                   read_game_log=lambda _: game_log)
+        self.assertEqual(report['missing_starter_actuals_evidence'], {'listed NFL club on bye': 1})
+        home = report['weeks'][0]['teams'][0]
+        self.assertTrue(home['missing_actual_entries'][1]['absent_from_nfl_game_log'])
+        self.assertFalse(home['starter_actuals_complete'])
+
+    def test_confirmed_bye_zero_for_starter_and_bench(self):
+        starter = player(1, 2, 7, 0, source=1)
+        reserve = player(2, 20, 7, 0, eligible=[2], source=1)
+        for entry in (starter, reserve):
+            entry['playerPoolEntry']['player']['proTeamId'] = 9
+
+        def resolve(entry):
+            return bye_evidence(entry, 7, 2026, nfl_schedule(), {9: 'GB'},
+                                lambda _: bracketed_game_log())
+
+        result = audit_side(side(1, 7, [starter, reserve], 0), 7, {2: 1, 20: 1},
+                            {'1': 2, '2': 20}, resolve)
+        self.assertTrue(result['audit']['starter_actuals_complete'])
+        self.assertEqual(result['starters'][0][2], 0)
+        self.assertEqual(result['bench'], 0)
+        self.assertEqual(result['audit']['missing_actuals_by_slot'], {})
+        self.assertEqual([row['resolution'] for row in result['audit']['missing_actual_entries']],
+                         ['confirmed bye zero', 'confirmed bye zero'])
+
+    def test_uncorroborated_bye_stays_unknown(self):
+        entry = player(1, 2, 7, 12, source=1)
+        entry['playerPoolEntry']['player']['proTeamId'] = 9
+        for scoreboard, log in ((None, bracketed_game_log()),
+                                (nfl_schedule(), {'events': {}}),
+                                (nfl_schedule(season=2025), bracketed_game_log())):
+            evidence = bye_evidence(entry, 7, 2026, scoreboard, {9: 'GB'}, lambda _: log)
+            self.assertNotIn('resolution', evidence)
+
+    def test_conflicting_week_appearance_or_team_stays_unknown(self):
+        entry = player(1, 2, 7, 0, source=1)
+        entry['playerPoolEntry']['player']['proTeamId'] = 9
+        events = bracketed_game_log()['events']
+        events['current'] = {'id': 'current', 'week': 7, 'team': {'id': 9}}
+        conflicting_week = regular_season_log(events)
+        for scoreboard, log in ((nfl_schedule(), conflicting_week),
+                                (nfl_schedule(), bracketed_game_log(next_team=8)),
+                                (nfl_schedule(home_team=9), bracketed_game_log())):
+            evidence = bye_evidence(entry, 7, 2026, scoreboard, {9: 'GB'}, lambda _: log)
+            self.assertNotIn('resolution', evidence)
+            self.assertIn('bye_zero_hold', evidence)
+
+    def test_explicit_actual_never_calls_bye_resolver(self):
+        entry = player(1, 2, 7, 6)
+        resolver = Mock(return_value={'resolution': 'confirmed bye zero'})
+        result = audit_side(side(1, 7, [entry], 6), 7, {2: 1}, {'1': 2}, resolver)
+        resolver.assert_not_called()
+        self.assertEqual(result['starters'][0][2], 6)
+        self.assertEqual(result['audit']['missing_actual_entries'], [])
+
+    def test_defense_bye_resolves_without_an_athlete_game_log(self):
+        entry = player(-16009, 16, 7, 0, source=1)
+        entry['playerPoolEntry']['player'].update(proTeamId=9, defaultPositionId=16)
+        resolver = Mock()
+        evidence = bye_evidence(entry, 7, 2026, nfl_schedule(), {9: 'GB'}, resolver)
+        resolver.assert_not_called()
+        self.assertEqual(evidence['resolution'], 'confirmed bye zero')
+        self.assertEqual(evidence['club_evidence'], 'franchise D/ST')
+
+    def test_missing_offense_actual_holds_only_dependent_scoring_titles(self):
+        def read(week):
+            data = payload(week)
+            data['settings']['rosterSettings']['lineupSlotCounts'] = {'0': 1, '16': 1, '17': 1}
+            game = data['schedule'][0]
+            game['home'] = side(1, week, [player(1, 0, week, 0, source=1), player(3, 16, week, 7),
+                                          player(4, 17, week, 5)], 12)
+            game['away'] = side(2, week, [player(2, 0, week, 3), player(5, 16, week, 2),
+                                          player(6, 17, week, 4)], 9)
+            return data
+
+        report, games, teams = audit_weeks(2026, 1, read)
+        values = awards(report, games, teams)
+        self.assertEqual(values['Best Defense'][0].summary, 'Home · 7.00 points')
+        self.assertEqual(values['Best Kicker'][0].summary, 'Home · 5.00 points')
+        for award in ('Best Offense', 'Performance of the Year'):
+            self.assertIn('Incomplete', values[award])
+
+    def test_week_12_carries_over_original_boom_or_bust(self):
+        report, games, teams = audit_weeks(2026, 12, lambda week: payload(week, current=13))
+        values = awards(report, games, teams)
+        html, readme = render(report, values, True, team_names=teams)
+        self.assertEqual(values['Boom or Bust'][0].name, 'Reigning and Defending…')
+        self.assertNotIn('Week 12 carryover', html)
+        self.assertIn("Ronnie's Remarkable Team", html)
+        self.assertIn('Jahmyr Gibbs', html)
+        self.assertIn('48.2', html)
+        self.assertIn('1,411.02', html)
+        self.assertIn('Lemon Pepper Steppers', html)
+        self.assertNotIn('Provisional', html)
+        self.assertNotIn('Final for this Week 12 recap', html)
+        self.assertEqual(html.count('class="award-name"'), 13)
+        self.assertIn('738.80', html)
+        self.assertNotIn('historical bench records', html)
+        self.assertIn('historical bench records may be incomplete', readme)
+        self.assertIn('The widest single-team swing of the season, in back-to-back weeks', html)
+        self.assertIn('86.74 one week, 197.96 the next', readme)
+
+    def test_render_preserves_sections_and_withholds_unknown_results(self):
+        report, games, teams = audit_weeks(2026, 2, payload)
+        values = awards(report, games, teams)
+        html, readme = render(report, values, True, team_names=teams)
+        for section in ('lb-h', 'poty-h', 'scoring-h', 'coach-h', 'luck-h', 'swing-h', 'games-h', 'worst-h'):
+            self.assertIn(f'id="{section}"', html)
+        self.assertIn('Through Week 2', html)
+        self.assertNotIn('Provisional', html)
+        self.assertNotIn('Final for this Week 12 recap', html)
+        self.assertIn('Historical bench coverage unverified', readme)
+        self.assertIn('stroke-dasharray', donut_for_verified_coaching())
+        self.assertIn('class="bar-row"', html)
+        self.assertIn('class="half-record"', html)
+        self.assertIn(values['Best Offense'][0].summary, readme)
+        hidden, _ = render(report, values, False)
+        self.assertNotIn('>Home<', hidden)
+
+    def test_final_season_requires_review_before_showing_proposed_rules(self):
+        def read(week):
+            data = payload(week)
+            data['schedule'][0]['away'] = side(2, week, [player(2, 2, week, 4 + week)], 4 + week)
+            return data
+
+        report, games, teams = audit_weeks(2026, 2, read)
+        report['regular_season_complete'] = True
+        values = awards(report, games, teams)
+        html, _ = render(report, values, True)
+        self.assertNotIn('Player 1 — Home', html)
+        reviewed, _ = render(report, values, True, accept_rules=True)
+        self.assertIn('Player 1 — Home', reviewed)
+
+
+def nfl_schedule(home_team=8, season=2026):
+    return {'events': [{
+        'id': 'current', 'season': {'year': season, 'type': 2}, 'week': {'number': 7},
+        'status': {'type': {'completed': True}},
+        'competitions': [{'competitors': [{'team': {'id': home_team}}, {'team': {'id': 10}}]}],
+    }]}
+
+
+def regular_season_log(events):
+    return {'seasonTypes': [{'displayName': '2026 Regular Season', 'categories': [
+        {'events': [{'eventId': event_id} for event_id in events]},
+    ]}], 'events': events}
+
+
+def bracketed_game_log(next_team=9):
+    return regular_season_log({
+        'before': {'id': 'before', 'week': 6, 'team': {'id': 9}},
+        'after': {'id': 'after', 'week': 8, 'team': {'id': next_team}},
+    })
+
+
+def donut_for_verified_coaching():
+    proof = {str(week): {'1': {'1': 2, str(week + 2): 20, '7': 21}, '2': {'2': 2}}
+             for week in (1, 2)}
+    report, games, teams = audit_weeks(2026, 2, payload, proof)
+    return render(report, awards(report, games, teams), True)[0]
+
+
+if __name__ == '__main__':
+    unittest.main()
