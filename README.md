@@ -41,9 +41,16 @@ This page preserves the original Week 12 recap. ESPN’s historical bench record
 Python 3.9+ is sufficient. From the repository root, run:
 
 ```sh
-python3 -m unittest discover -s scripts
+python3 -m unittest discover -s tests
 python3 scripts/refresh_awards.py --season 2026 --last-completed-week 12 --report /tmp/awards-audit.json
 ```
+
+Run order: [Fetch ESPN data](scripts/fetch_espn_data.py) →
+[Verify lineups](scripts/verify_weekly_lineups.py) →
+[Calculate awards](scripts/calculate_awards.py) →
+[Render the page](scripts/render_awards.py). Use [refresh_awards.py](scripts/refresh_awards.py)
+to run the workflow. The [approved Week 12 recap](recaps/) supplies the
+archived display.
 
 The command reads public ESPN matchup records and writes a report with no
 winner values. Use `--write-displays` to regenerate the self-contained HTML

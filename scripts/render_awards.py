@@ -6,9 +6,10 @@ from html import escape
 from pathlib import Path
 from string import Template
 
-from refresh_awards import AWARDS, PROPOSED_RULES
+from calculate_awards import AWARDS, PROPOSED_RULES
 
 TEMPLATE = Path(__file__).with_name('awards-content.html')
+RECAPS = TEMPLATE.parent.parent / 'recaps'
 UNITS = {'Best Offense': 'skill pts', 'Best Defense': 'D/ST pts',
          'Best Kicker': 'K pts', 'Deepest Bench': 'bench pts', 'Worst Week': 'total points'}
 DESCRIPTIONS = {
@@ -80,7 +81,7 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
     season = report['season']
     if include_results and (season, week) == (2026, 12):
         # This reviewed archival recap is intentionally separate from award verification.
-        return tuple(TEMPLATE.with_name(f'week12-recap.{suffix}').read_text(encoding='utf-8').rstrip()
+        return tuple((RECAPS / f'week12-recap.{suffix}').read_text(encoding='utf-8').rstrip()
                      for suffix in ('html', 'md'))
 
     end = report['regular_season_end']
