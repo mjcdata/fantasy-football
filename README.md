@@ -9,9 +9,10 @@ Home for Malcolm's 2026 ESPN fantasy football league,
 
 - **End-of-season awards site** — one feature of this repo. Every award
   and the numbers behind it, through Week 12:
-  **[End-of-Season Awards](https://muse.ai/s/end-of-season-awards-qn754uxxxexk36/AP840T5aBE-khGpy86Cv8pJk9R5lHCDDlVv01ocCUI8)**
+  **[End-of-Season Awards](https://mjcdata.github.io/fantasy-football/fantasy-elite-awards.html)**
   (or open `fantasy-elite-awards.html` in this repo to view the same page
-  locally).
+  locally). Hosted by GitHub Pages from the main branch, so pushing an
+  updated file updates the live site.
 
 ## The awards (through Week 12)
 
@@ -52,5 +53,6 @@ Home for Malcolm's 2026 ESPN fantasy football league,
 ## Files in this repo
 
 - `fantasy-elite-awards.html` — the awards site (dark theme), self-contained.
+- `banner.png` — README banner image.
 - `README.md` — this file.
 - `AGENTS.md` — notes for AI agents working in this repo.

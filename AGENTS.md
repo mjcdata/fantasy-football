@@ -78,6 +78,9 @@ of this file is season-independent.
 - Keep the docs in sync: when a change affects the README or this file (a
   new feature, new season values, a changed method), update them in the same
   push.
+- Hosting: GitHub Pages serves `fantasy-elite-awards.html` from the main
+  branch root, so pushing an updated file publishes it automatically.
+  Live URL: https://mjcdata.github.io/fantasy-football/fantasy-elite-awards.html
 - The GitHub push tool only handles UTF-8 text files. Image files such as
   `banner.png` have to be uploaded on the GitHub website instead.
 - After every push, read the repo back and verify the files landed. Never
