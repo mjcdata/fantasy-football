@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>End-of-Season Awards — The Fantasy Elite Invitational</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600;700&family=Public+Sans:ital,wght@0,400;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        color-scheme: dark;
+        --bg: #0e130f;
+        --surface: #171e18;
+        --surface-2: #1f2921;
+        --ink: #edf1ea;
+        --ink-soft: #a7b3a8;
+        --line: #2e3a30;
+        --green: #7bc492;
+        --green-bright: #4caf72;
+        --gold: #e3b93e;
+        --gold-fill: #d9a521;
+        --gold-soft: #3a3210;
+        --red: #e07a6d;
+        --bar-muted: #55645a;
+        --shadow: 0 1px 2px rgba(0,0,0,.35), 0 8px 24px rgba(0,0,0,.3);
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Public Sans", system-ui, -apple-system, sans-serif;
+        line-height: 1.5;
+      }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px 64px; }
+
+      /* ---------- Header ---------- */
+      header.hero {
+        padding: 44px 0 8px;
+        border-bottom: 3px solid var(--ink);
+        margin-bottom: 8px;
+      }
+      .league-line {
+        font-family: "Oswald", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: .14em;
+        font-size: .82rem;
+        font-weight: 600;
+        color: var(--gold);
+        margin: 0 0 10px;
+      }
+      h1 {
+        font-family: "Oswald", sans-serif;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .01em;
+        font-size: clamp(2.4rem, 7vw, 4.2rem);
+        line-height: 1.02;
+        margin: 0 0 14px;
+      }
+      .hero-sub {
+        max-width: 62ch;
+        color: var(--ink-soft);
+        font-size: 1.02rem;
+        margin: 0 0 18px;
+      }
+      .hero-meta {
+        display: flex; flex-wrap: wrap; gap: 8px 22px;
+        font-size: .88rem; font-weight: 600; color: var(--ink-soft);
+        padding-bottom: 20px;
+      }
+      .hero-meta strong { color: var(--ink); }
+
+      /* ---------- Sections ---------- */
+      section { margin-top: 44px; }
+      .section-head {
+        display: flex; align-items: baseline; gap: 14px;
+        border-bottom: 1px solid var(--line);
+        padding-bottom: 8px; margin-bottom: 20px;
+      }
+      .section-head h2 {
+        font-family: "Oswald", sans-serif;
+        text-transform: uppercase; letter-spacing: .05em;
+        font-size: 1.35rem; font-weight: 600; margin: 0;
+      }
+      .section-head p { margin: 0; color: var(--ink-soft); font-size: .9rem; }
+
+      /* ---------- Cards ---------- */
+      .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+      .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+      @media (max-width: 820px) { .grid, .grid-3 { grid-template-columns: 1fr; } }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        box-shadow: var(--shadow);
+        padding: 22px 22px 20px;
+      }
+      .award-name {
+        font-family: "Oswald", sans-serif;
+        text-transform: uppercase; letter-spacing: .09em;
+        font-size: .8rem; font-weight: 600; color: var(--gold);
+        margin: 0 0 6px;
+        display: flex; align-items: center; gap: 8px;
+      }
+      .award-name svg { flex: none; }
+      .winner {
+        font-family: "Oswald", sans-serif;
+        font-size: 1.55rem; font-weight: 600; line-height: 1.15;
+        margin: 0 0 4px;
+      }
+      .stat-line { margin: 0 0 14px; color: var(--ink-soft); font-size: .93rem; }
+      .stat-line strong { color: var(--ink); }
+      .big-num {
+        font-family: "Oswald", sans-serif;
+        font-weight: 700; font-variant-numeric: tabular-nums;
+        font-size: 3rem; line-height: 1; color: var(--green);
+        margin: 2px 0 6px;
+      }
+      .big-num .unit { font-size: 1rem; font-weight: 600; color: var(--ink-soft); letter-spacing: .04em; }
+      .per-week { font-size: .88rem; color: var(--ink-soft); margin: 0; }
+      .per-week strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+      /* ---------- Bars ---------- */
+      .bars { margin-top: 6px; }
+      .bar-row { display: grid; grid-template-columns: 118px 1fr 64px; align-items: center; gap: 10px; margin: 8px 0; }
+      .bar-row .blabel { font-size: .85rem; font-weight: 600; text-align: right; line-height: 1.25; }
+      .bar-row .bval { font-family: "Oswald", sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 1.02rem; }
+      .track { background: var(--surface-2); border-radius: 4px; height: 20px; overflow: hidden; }
+      .fill { height: 100%; border-radius: 4px; background: var(--gold-fill); }
+      .fill.green { background: var(--green-bright); }
+      .fill.muted { background: var(--bar-muted); }
+      .fill.red { background: var(--red); }
+      @media (max-width: 520px) {
+        .bar-row { grid-template-columns: 92px 1fr 54px; gap: 8px; }
+        .bar-row .blabel { font-size: .78rem; }
+      }
+      .chart-note { font-size: .82rem; color: var(--ink-soft); margin: 10px 0 0; }
+
+      /* ---------- Featured ---------- */
+      .featured {
+        background: #173d24;
+        color: #f4f7f2;
+        border-radius: 12px;
+        padding: 30px 28px;
+        display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center;
+        box-shadow: var(--shadow);
+      }
+      @media (max-width: 640px) { .featured { grid-template-columns: 1fr; } }
+      .featured .award-name { color: var(--gold-fill); }
+      .featured .winner { font-size: 2.1rem; color: #fff; }
+      .featured p { margin: 0; color: #cfdfce; max-width: 52ch; }
+      .featured .score {
+        font-family: "Oswald", sans-serif; font-weight: 700;
+        font-size: clamp(4rem, 12vw, 6.2rem); line-height: .95;
+        color: var(--gold-fill); font-variant-numeric: tabular-nums; text-align: right;
+      }
+      .featured .score small { display: block; font-size: .95rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #cfdfce; margin-top: 8px; }
+      @media (max-width: 640px) { .featured .score { text-align: left; } }
+
+      /* ---------- Donut ---------- */
+      .donut-flex { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+      .donut-wrap { position: relative; width: 132px; height: 132px; flex: none; }
+      .donut-wrap svg { transform: rotate(-90deg); display: block; }
+      .donut-center {
+        position: absolute; inset: 0; display: flex; flex-direction: column;
+        align-items: center; justify-content: center; text-align: center;
+      }
+      .donut-center .pct { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 1.7rem; line-height: 1; color: var(--green); font-variant-numeric: tabular-nums; }
+      .donut-center .cap { font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); margin-top: 4px; padding: 0 14px; }
+      .donut-side p { margin: 0 0 6px; color: var(--ink-soft); font-size: .93rem; max-width: 34ch; }
+      .donut-side p strong { color: var(--ink); }
+
+      /* ---------- Halves (comeback) ---------- */
+      .halves { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 8px; }
+      @media (max-width: 520px) { .halves { grid-template-columns: 1fr; } }
+      .half .half-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--ink-soft); margin: 0 0 6px; }
+      .half .half-record { font-family: "Oswald", sans-serif; font-size: 1.6rem; font-weight: 700; line-height: 1; margin: 0 0 8px; font-variant-numeric: tabular-nums; }
+      .blocks { display: flex; gap: 4px; }
+      .blocks span { flex: 1; height: 22px; border-radius: 3px; background: var(--bar-muted); }
+      .blocks span.w { background: var(--green-bright); }
+      .blocks span.l { background: var(--surface-2); border: 1px solid var(--line); }
+
+      /* ---------- Leaderboard ---------- */
+      .lb-row { display: grid; grid-template-columns: 210px 1fr 30px; align-items: center; gap: 12px; margin: 10px 0; }
+      .lb-row .tname { font-weight: 700; font-size: .95rem; line-height: 1.3; }
+      .lb-row .tname small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .8rem; }
+      .lb-row .count { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 1.25rem; text-align: right; font-variant-numeric: tabular-nums; }
+      .lb-track { background: var(--surface-2); border-radius: 4px; height: 24px; overflow: hidden; }
+      .lb-fill { height: 100%; background: var(--gold-fill); border-radius: 4px; }
+      @media (max-width: 520px) { .lb-row { grid-template-columns: 150px 1fr 26px; gap: 8px; } .lb-row .tname { font-size: .86rem; } }
+
+      .delta { font-family: "Oswald", sans-serif; font-weight: 700; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+      .delta.up { color: var(--green-bright); }
+      .delta.down { color: var(--red); }
+
+      footer {
+        margin-top: 52px; border-top: 1px solid var(--line); padding-top: 16px;
+        color: var(--ink-soft); font-size: .87rem;
+        display: flex; flex-wrap: wrap; gap: 6px 24px; justify-content: space-between;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <header class="hero">
+        <p class="league-line">The Fantasy Elite Invitational · 2026 Season</p>
+        <h1>End-of-Season Awards</h1>
+        <p class="hero-sub">Thirteen pieces of hardware for the 2026 regular season — the best offenses, the luckiest schedules, the biggest beatdown, and the week everyone would rather forget.</p>
+        <div class="hero-meta">
+          <span>Standings through <strong>Week 12</strong></span>
+          <span><strong>13</strong> awards</span>
+          <span><strong>8</strong> of 10 teams take something home</span>
+          <span>Final refresh after <strong>Week 14</strong></span>
+        </div>
+      </header>
+
+      <!-- Trophy leaderboard -->
+      <section aria-labelledby="lb-h">
+        <div class="section-head">
+          <h2 id="lb-h">Trophy Count</h2>
+          <p>Reigning and Defending… runs away with the night.</p>
+        </div>
+        <div class="card">
+          <div class="lb-row">
+            <div class="tname">Reigning and Defending…<small>Best Offense · Comeback · Boom or Bust · Beatdown</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:100%"></div></div>
+            <div class="count">4</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">BearRillas<small>Nail-biter · Deepest Bench</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:50%"></div></div>
+            <div class="count">2</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">The Empire<small>Best Defense · Performance of the Year (Gibbs)</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:50%"></div></div>
+            <div class="count">2</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">Thunderboltz<small>Best Kicker</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:25%"></div></div>
+            <div class="count">1</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">Ronnie's Remarkable Team<small>Coach of the Year</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:25%"></div></div>
+            <div class="count">1</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">High Rollers<small>Luckiest Team</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:25%"></div></div>
+            <div class="count">1</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">Lemon Pepper Steppers<small>Unluckiest Team</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:25%"></div></div>
+            <div class="count">1</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">Ascend with Me<small>Worst Week</small></div>
+            <div class="lb-track"><div class="lb-fill" style="width:25%"></div></div>
+            <div class="count">1</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Performance of the Year -->
+      <section aria-labelledby="poty-h">
+        <div class="featured">
+          <div>
+            <p class="award-name" id="poty-h">Performance of the Year</p>
+            <p class="winner">Jahmyr Gibbs — The Empire</p>
+            <p>The single biggest game anyone posted all season: 48.2 points on Thanksgiving in Week 12, the kind of week that wins a matchup by itself.</p>
+          </div>
+          <div class="score">48.2<small>Points · Week 12</small></div>
+        </div>
+      </section>
+
+      <!-- The scoring titles -->
+      <section aria-labelledby="scoring-h">
+        <div class="section-head">
+          <h2 id="scoring-h">The Scoring Titles</h2>
+          <p>Season totals through Week 12</p>
+        </div>
+        <div class="grid-3">
+          <div class="card">
+            <p class="award-name">Best Offense</p>
+            <p class="winner">Reigning and Defending…</p>
+            <div class="big-num">1,411.02 <span class="unit">skill pts</span></div>
+            <p class="per-week">QB / RB / WR / TE scoring only — an average of <strong>117.6 points a week</strong> for twelve weeks.</p>
+          </div>
+          <div class="card">
+            <p class="award-name">Best Defense</p>
+            <p class="winner">The Empire</p>
+            <div class="big-num">112.00 <span class="unit">D/ST pts</span></div>
+            <p class="per-week">The league's top defense/special teams unit, averaging <strong>9.3 points a week</strong>.</p>
+          </div>
+          <div class="card">
+            <p class="award-name">Best Kicker</p>
+            <p class="winner">Thunderboltz</p>
+            <div class="big-num">139.00 <span class="unit">K pts</span></div>
+            <p class="per-week">The most productive leg in the league at <strong>11.6 points a week</strong> — real weekly scoring, not a tiebreaker position.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Coaching -->
+      <section aria-labelledby="coach-h">
+        <div class="section-head">
+          <h2 id="coach-h">Coaching</h2>
+          <p>Who started the right players</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <p class="award-name">Coach of the Year</p>
+            <p class="winner">Ronnie's Remarkable Team</p>
+            <div class="donut-flex">
+              <div class="donut-wrap" role="img" aria-label="Lineup efficiency: 89.1 percent">
+                <svg width="132" height="132" viewBox="0 0 132 132" aria-hidden="true">
+                  <circle cx="66" cy="66" r="54" fill="none" stroke="var(--surface-2)" stroke-width="15"/>
+                  <circle cx="66" cy="66" r="54" fill="none" stroke="var(--green-bright)" stroke-width="15"
+                          stroke-linecap="round" stroke-dasharray="302.3 339.3"/>
+                </svg>
+                <div class="donut-center">
+                  <span class="pct">89.1%</span>
+                  <span class="cap">Lineup efficiency</span>
+                </div>
+              </div>
+              <div class="donut-side">
+                <p>Lineup efficiency measures actual starters against the best possible lineup each week.</p>
+                <p>At <strong>89.1%</strong>, Ronnie's left less on the table than anyone else in the league — the best start/sit record of the season.</p>
+              </div>
+            </div>
+          </div>
+          <div class="card">
+            <p class="award-name">Deepest Bench</p>
+            <p class="winner">BearRillas</p>
+            <div class="big-num">738.80 <span class="unit">bench pts</span></div>
+            <p class="per-week">Points scored by players who never made the starting lineup — <strong>61.6 a week</strong> sitting in reserve. Depth most teams would start.</p>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="blabel">Bench pts / week</span>
+                <div class="track"><div class="fill" style="width:61.6%"></div></div>
+                <span class="bval">61.6</span>
+              </div>
+            </div>
+            <p class="chart-note">Bar scaled to 100 points per week.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Fortune -->
+      <section aria-labelledby="luck-h">
+        <div class="section-head">
+          <h2 id="luck-h">Fortune</h2>
+          <p>Actual wins vs. wins expected from scoring (all-play expectation)</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <p class="award-name">Luckiest Team</p>
+            <p class="winner">High Rollers</p>
+            <p class="stat-line">Eight wins banked on a schedule their scoring only earned six of.</p>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="blabel">Actual wins</span>
+                <div class="track"><div class="fill green" style="width:88.9%"></div></div>
+                <span class="bval">8</span>
+              </div>
+              <div class="bar-row">
+                <span class="blabel">Expected wins</span>
+                <div class="track"><div class="fill muted" style="width:67.9%"></div></div>
+                <span class="bval">6.11</span>
+              </div>
+            </div>
+            <p style="margin:14px 0 0"><span class="delta up">+1.89</span> <span style="color:var(--ink-soft)">wins of pure schedule luck</span></p>
+          </div>
+          <div class="card">
+            <p class="award-name">Unluckiest Team</p>
+            <p class="winner">Lemon Pepper Steppers</p>
+            <p class="stat-line">A 4–8 record with six-win scoring — and a league-high <strong>1,549.40 points against</strong>. Everyone had their best week against the Steppers.</p>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="blabel">Actual wins</span>
+                <div class="track"><div class="fill red" style="width:44.4%"></div></div>
+                <span class="bval">4</span>
+              </div>
+              <div class="bar-row">
+                <span class="blabel">Expected wins</span>
+                <div class="track"><div class="fill muted" style="width:66.7%"></div></div>
+                <span class="bval">6.00</span>
+              </div>
+            </div>
+            <p style="margin:14px 0 0"><span class="delta down">−2.00</span> <span style="color:var(--ink-soft)">wins lost to the schedule</span></p>
+          </div>
+        </div>
+        <p class="chart-note" style="margin-top:12px">Win bars scaled to a 9-win maximum for readability.</p>
+      </section>
+
+      <!-- Turnarounds & swings -->
+      <section aria-labelledby="swing-h">
+        <div class="section-head">
+          <h2 id="swing-h">Turnarounds &amp; Swings</h2>
+          <p>One team owns both ends of this section</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <p class="award-name">Comeback Team of the Year</p>
+            <p class="winner">Reigning and Defending…</p>
+            <p class="stat-line">Buried at 2–4 through six weeks, then the league's best second half at 5–1 — a 7–5 finish.</p>
+            <div class="halves">
+              <div class="half">
+                <p class="half-label">Weeks 1–6</p>
+                <p class="half-record">2–4</p>
+                <div class="blocks" aria-hidden="true">
+                  <span class="w"></span><span class="l"></span><span class="w"></span><span class="l"></span><span class="l"></span><span class="l"></span>
+                </div>
+              </div>
+              <div class="half">
+                <p class="half-label">Weeks 7–12</p>
+                <p class="half-record">5–1</p>
+                <div class="blocks" aria-hidden="true">
+                  <span class="w"></span><span class="w"></span><span class="w"></span><span class="w"></span><span class="w"></span><span class="l"></span>
+                </div>
+              </div>
+            </div>
+            <p class="chart-note">Blocks show each half's win/loss count, not game-by-game order.</p>
+          </div>
+          <div class="card">
+            <p class="award-name">Boom or Bust</p>
+            <p class="winner">Reigning and Defending…</p>
+            <p class="stat-line">The widest single-team swing of the season, in back-to-back weeks: from a no-show <strong>86.74</strong> straight to the league's biggest week, <strong>197.96</strong>.</p>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="blabel">The bust</span>
+                <div class="track"><div class="fill muted" style="width:43.4%"></div></div>
+                <span class="bval">86.74</span>
+              </div>
+              <div class="bar-row">
+                <span class="blabel">The boom</span>
+                <div class="track"><div class="fill" style="width:99%"></div></div>
+                <span class="bval">197.96</span>
+              </div>
+            </div>
+            <p style="margin:14px 0 0"><span class="delta up">111.22</span> <span style="color:var(--ink-soft)">points between the two weeks</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Games of the year -->
+      <section aria-labelledby="games-h">
+        <div class="section-head">
+          <h2 id="games-h">Games of the Year</h2>
+          <p>Both happened in Week 8</p>
+        </div>
+        <div class="grid">
+          <div class="card">
+            <p class="award-name">Beatdown of the Year</p>
+            <p class="winner">Reigning 197.96 — Burners 69.90</p>
+            <p class="stat-line">Week 8. The highest team score of the season met a sub-70 week, and it was over by Sunday afternoon.</p>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="blabel">Reigning</span>
+                <div class="track"><div class="fill" style="width:99%"></div></div>
+                <span class="bval">197.96</span>
+              </div>
+              <div class="bar-row">
+                <span class="blabel">Burners</span>
+                <div class="track"><div class="fill muted" style="width:35%"></div></div>
+                <span class="bval">69.90</span>
+              </div>
+            </div>
+            <p style="margin:14px 0 0"><span class="delta up">128.06</span> <span style="color:var(--ink-soft)">point margin — the season's biggest</span></p>
+          </div>
+          <div class="card">
+            <p class="award-name">Nail-biter of the Year</p>
+            <p class="winner">BearRillas 89.80 — Steppers 89.30</p>
+            <p class="stat-line">Week 8. Half a point across an entire weekend — one more catch anywhere on the Steppers' roster flips it.</p>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="blabel">BearRillas</span>
+                <div class="track"><div class="fill green" style="width:44.9%"></div></div>
+                <span class="bval">89.80</span>
+              </div>
+              <div class="bar-row">
+                <span class="blabel">Steppers</span>
+                <div class="track"><div class="fill muted" style="width:44.7%"></div></div>
+                <span class="bval">89.30</span>
+              </div>
+            </div>
+            <p style="margin:14px 0 0"><span class="delta" style="color:var(--gold)">0.50</span> <span style="color:var(--ink-soft)">point margin — drawn to scale, the gap is genuinely invisible</span></p>
+          </div>
+        </div>
+        <p class="chart-note" style="margin-top:12px">Score bars in this section share one scale, 0–200 points.</p>
+      </section>
+
+      <!-- The one nobody wants -->
+      <section aria-labelledby="worst-h">
+        <div class="section-head">
+          <h2 id="worst-h">The One Nobody Wants</h2>
+        </div>
+        <div class="card">
+          <p class="award-name">Worst Week of the Year</p>
+          <p class="winner">Ascend with Me — Week 9</p>
+          <div class="big-num" style="color:var(--red)">20.30 <span class="unit">total points</span></div>
+          <p class="stat-line" style="margin-bottom:0">A full starting lineup produced twenty points in Week 9 — less than half of what Gibbs scored on his own in Week 12 (48.2), and the lowest team total of the season by a wide margin.</p>
+          <div class="bars" style="margin-top:16px">
+            <div class="bar-row">
+              <span class="blabel">Ascend, Week 9</span>
+              <div class="track"><div class="fill red" style="width:10.2%"></div></div>
+              <span class="bval">20.30</span>
+            </div>
+            <div class="bar-row">
+              <span class="blabel">Gibbs, Week 12</span>
+              <div class="track"><div class="fill" style="width:24.1%"></div></div>
+              <span class="bval">48.2</span>
+            </div>
+            <div class="bar-row">
+              <span class="blabel">Season's best week</span>
+              <div class="track"><div class="fill muted" style="width:99%"></div></div>
+              <span class="bval">197.96</span>
+            </div>
+          </div>
+          <p class="chart-note">One player outscored an entire roster. Bars scaled 0–200.</p>
+        </div>
+      </section>
+
+      <footer>
+        <span>The Fantasy Elite Invitational · 2026 End-of-Season Awards</span>
+        <span>All figures through Week 12 · Awards refresh after Week 14</span>
+      </footer>
+
+    </div>
+  </body>
+</html>
