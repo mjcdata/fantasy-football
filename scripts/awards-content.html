@@ -1,0 +1,86 @@
+      <header class="hero">
+        <p class="league-line">The Fantasy Elite Invitational · ${season} Season</p>
+        <h1>End-of-Season Awards</h1>
+        <p class="hero-sub">Thirteen pieces of hardware for the ${season} regular season — the best offenses, the luckiest schedules, the biggest beatdown, and the week everyone would rather forget.</p>
+        <div class="hero-meta">
+          <strong class="coverage">${status}</strong>
+          <span><strong>13</strong> awards</span>
+          <span>${season_note}</span>
+        </div>
+      </header>
+
+      <section aria-labelledby="lb-h">
+        <div class="section-head">
+          <h2 id="lb-h">Trophy Count</h2>
+          <p>${trophy_note}</p>
+        </div>
+        <div class="card">
+${trophy_rows}
+        </div>
+      </section>
+
+      <section aria-labelledby="poty-h">
+${performance}
+      </section>
+
+      <section aria-labelledby="scoring-h">
+        <div class="section-head">
+          <h2 id="scoring-h">The Scoring Titles</h2>
+          <p>Season totals through Week ${week}</p>
+        </div>
+        <div class="grid-3">
+${scoring}
+        </div>
+      </section>
+
+      <section aria-labelledby="coach-h">
+        <div class="section-head">
+          <h2 id="coach-h">Coaching</h2>
+          <p>Who started the right players</p>
+        </div>
+        <div class="grid">
+${coaching}
+        </div>
+      </section>
+
+      <section aria-labelledby="luck-h">
+        <div class="section-head">
+          <h2 id="luck-h">Fortune</h2>
+          <p>Actual wins vs. wins expected from scoring (all-play expectation)</p>
+        </div>
+        <div class="grid">
+${fortune}
+        </div>
+        <p class="chart-note">Win bars scaled to a ${week}-win maximum.</p>
+      </section>
+
+      <section aria-labelledby="swing-h">
+        <div class="section-head">
+          <h2 id="swing-h">Turnarounds &amp; Swings</h2>
+        </div>
+        <div class="grid">
+${swings}
+        </div>
+      </section>
+
+      <section aria-labelledby="games-h">
+        <div class="section-head">
+          <h2 id="games-h">Games of the Year</h2>
+        </div>
+        <div class="grid">
+${games}
+        </div>
+        <p class="chart-note">Score bars in this section share one scale, 0–${game_scale} points.</p>
+      </section>
+
+      <section aria-labelledby="worst-h">
+        <div class="section-head">
+          <h2 id="worst-h">The One Nobody Wants</h2>
+        </div>
+${worst}
+      </section>
+
+      <footer>
+        <span>The Fantasy Elite Invitational · ${season} End-of-Season Awards</span>
+        <span>${status} · ${season_note}</span>
+      </footer>

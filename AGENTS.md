@@ -23,18 +23,13 @@ of this file is season-independent.
 
 ## How the awards are computed
 
-- Source: ESPN league 1024594508, per-week roster data for the current season
-  (`lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/<season>/.../leagues/1024594508?view=mTeam&view=mRoster`, plus `view=mMatchup` for weekly totals).
-- Use actuals only: each player's `stats` entries with `statSourceId=0`
-  (1 = projections) for the week, summed over `appliedTotal` for starters
-  only (exclude bench slot 20 and IR slot 21).
-- Lineup efficiency = actual starter points / best possible lineup from that
-  week's roster.
-- Expected wins = all-play record: each week, how many of the other teams a
-  team outscored, averaged across the season.
-- Refresh the awards after the final regular-season week for the current
-  season (see Current season above), then update the site, the README, and
-  this file's "Awards computed through" line.
+- Run the manual refresh documented in README. It checks season- and week-keyed
+  matchup rosters and official scores, and writes a verification report.
+- Use exact-week actual scores. Distinguish active slots, bench (20), and IR (21).
+- Historical bench coverage needs independent evidence before either bench-dependent
+  award can be finalized. Coaching uses an eligible per-week lineup.
+- Refresh again after the final regular-season week and review the report before
+  updating the local displays and the status above.
 
 ## ESPN API gotchas
 
@@ -45,9 +40,10 @@ of this file is season-independent.
 - Pending waiver claims live on the roster entry
   (`teams[].roster.entries[].pendingTransactionIds`), not on the player. Never
   infer "no claim filed" from an unchanged roster.
-- Per-week fetches return the CURRENT roster carrying that week's stats, so a
-  player dropped since then is missing from past weeks (bench totals can
-  undercount). Check the drop history when a past-week bench number looks off.
+- Treat `mRoster` as current membership. When using historical matchups,
+  inspect the requested scoring week's `rosterForCurrentScoringPeriod` under
+  the matching schedule entry. The field named `rosterForMatchupPeriod` did
+  not preserve operating slot assignments in the 2026 audit.
 - 2025 season data is not accessible via ESPN's read API for this league, and
   no transaction history is available (`mTransactions` returns empty), so there
   is no year-over-year comeback award or waiver-activity award.
