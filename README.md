@@ -1,14 +1,17 @@
+![The Fantasy Elite Invitational — Fantasy Football 2026](banner.png)
+
 # Fantasy Football — The Fantasy Elite Invitational
 
-End-of-season awards for Malcolm's 2026 ESPN fantasy football league,
-**The Fantasy Elite Invitational** (league ID 1024594508), with a site that
-shows every award and the numbers behind it.
+Home for Malcolm's 2026 ESPN fantasy football league,
+**The Fantasy Elite Invitational** (league ID 1024594508).
 
-## Live site
+## What's in here
 
-**[End-of-Season Awards](https://muse.ai/s/end-of-season-awards-qn754uxxxexk36/AP840T5aBE-khGpy86Cv8pJk9R5lHCDDlVv01ocCUI8)**
-
-Open `fantasy-elite-awards.html` in this repo to view the same page locally.
+- **End-of-season awards site** — one feature of this repo. Every award
+  and the numbers behind it, through Week 12:
+  **[End-of-Season Awards](https://muse.ai/s/end-of-season-awards-qn754uxxxexk36/AP840T5aBE-khGpy86Cv8pJk9R5lHCDDlVv01ocCUI8)**
+  (or open `fantasy-elite-awards.html` in this repo to view the same page
+  locally).
 
 ## The awards (through Week 12)
 
