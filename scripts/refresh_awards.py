@@ -24,10 +24,13 @@ def replace_block(path, start, end, body):
 
 
 def write_displays(report, values, include_results, accept_rules=False, team_names=None):
-    html, markdown = render(report, values, include_results, accept_rules, team_names)
+    html, markdown, public_feed = render(report, values, include_results, accept_rules, team_names)
     displays = ((ROOT / 'fantasy-elite-awards.html', html), (ROOT / 'README.md', markdown))
     updates = [(path, replace_block(path, '<!-- BEGIN AWARDS -->', '<!-- END AWARDS -->', body))
                for path, body in displays]
+    if include_results:
+        # Publish only the displayed award summaries and trophy counts, never the audit.
+        updates.append((ROOT / 'awards.json', json.dumps(public_feed, indent=2, ensure_ascii=False) + '\n'))
     for path, content in updates:
         temporary = path.with_suffix(path.suffix + '.tmp')
         temporary.write_text(content, encoding='utf-8')
@@ -43,7 +46,7 @@ def main():
     parser.add_argument('--write-displays', action='store_true', help='Regenerate local HTML and README')
     parser.add_argument('--accept-proposed-rules', action='store_true',
                         help='Use the README’s proposed award rules for a final local display')
-    parser.add_argument('--include-results', action='store_true', help='Show checked values in local displays')
+    parser.add_argument('--include-results', action='store_true', help='Show eligible results locally and write awards.json')
     args = parser.parse_args()
     if args.last_completed_week < 1 or not 2000 <= args.season <= 9999:
         parser.error('Provide a four-digit season and a positive completed week')

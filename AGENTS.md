@@ -67,6 +67,7 @@ of this file is season-independent.
 - Dark theme throughout: deep green-black background, gold and green accents.
   The site and `banner.png` both follow it.
 - `fantasy-elite-awards.html` — the awards site (one feature).
+- `awards.json` — minimal published results feed consumed by the portfolio. Refresh with the HTML and README after review.
 - `banner.png` — README banner image.
 - `README.md` — what the repo is, the award list, and how the numbers were computed.
 - `AGENTS.md` — this file.

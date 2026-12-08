@@ -82,8 +82,33 @@ class RefreshTests(unittest.TestCase):
             self.assertFalse(report['regular_season_complete'])
             self.assertEqual(report['reconciliation_counts'], {'exact': 24})
             self.assertEqual(report['award_status']['Deepest Bench'], 'Historical bench coverage unverified')
-            for filename in display_files:
+            for filename in (*display_files, 'awards.json'):
                 self.assertEqual((root / filename).read_bytes(), (repo / filename).read_bytes(), filename)
+
+    def test_only_including_display_results_replaces_the_feed(self):
+        repo = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            for filename in ('fantasy-elite-awards.html', 'README.md', 'awards.json'):
+                shutil.copyfile(repo / filename, root / filename)
+            feed_path = root / 'awards.json'
+            original = feed_path.read_bytes()
+
+            for week in (1, 2):
+                report, games, teams = audit_weeks(2026, week, payload)
+                values = awards(report, games, teams)
+                with patch.object(refresh_awards, 'ROOT', root):
+                    refresh_awards.write_displays(report, values, False, team_names=teams)
+                    self.assertEqual(feed_path.read_bytes(), original)
+                    refresh_awards.write_displays(report, values, True, team_names=teams)
+                current = json.loads(feed_path.read_text(encoding='utf-8'))
+                self.assertEqual(current['throughWeek'], week)
+                self.assertEqual(
+                    next(row['summary'] for row in current['awards'] if row['title'] == 'Best Offense'),
+                    values['Best Offense'][0].summary,
+                )
+                self.assertNotEqual(feed_path.read_bytes(), original)
+                original = feed_path.read_bytes()
 
     def test_missing_independent_bench_holds_both_awards(self):
         report, games, teams = audit_weeks(2026, 1, payload)
@@ -236,7 +261,7 @@ class RefreshTests(unittest.TestCase):
     def test_week_12_carries_over_original_boom_or_bust(self):
         report, games, teams = audit_weeks(2026, 12, lambda week: payload(week, current=13))
         values = awards(report, games, teams)
-        html, readme = render(report, values, True, team_names=teams)
+        html, readme, feed = render(report, values, True, team_names=teams)
         self.assertEqual(values['Boom or Bust'][0].name, 'Reigning and Defending…')
         self.assertNotIn('Week 12 carryover', html)
         self.assertIn("Ronnie's Remarkable Team", html)
@@ -256,7 +281,7 @@ class RefreshTests(unittest.TestCase):
     def test_render_preserves_sections_and_withholds_unknown_results(self):
         report, games, teams = audit_weeks(2026, 2, payload)
         values = awards(report, games, teams)
-        html, readme = render(report, values, True, team_names=teams)
+        html, readme, feed = render(report, values, True, team_names=teams)
         for section in ('lb-h', 'poty-h', 'scoring-h', 'coach-h', 'luck-h', 'swing-h', 'games-h', 'worst-h'):
             self.assertIn(f'id="{section}"', html)
         self.assertIn('Through Week 2', html)
@@ -267,8 +292,15 @@ class RefreshTests(unittest.TestCase):
         self.assertIn('class="bar-row"', html)
         self.assertIn('class="half-record"', html)
         self.assertIn(values['Best Offense'][0].summary, readme)
-        hidden, _ = render(report, values, False)
+        hidden, _, hidden_feed = render(report, values, False)
         self.assertNotIn('>Home<', hidden)
+        self.assertEqual(hidden_feed['awards'], [])
+        self.assertEqual(set(feed), {'version', 'season', 'throughWeek', 'trophies', 'awards'})
+        self.assertEqual(feed['throughWeek'], 2)
+        titles = {row['title'] for row in feed['awards']}
+        self.assertIn('Best Offense', titles)
+        self.assertNotIn('Deepest Bench', titles)
+        self.assertNotIn('Coach of the Year', titles)
 
     def test_final_season_requires_review_before_showing_proposed_rules(self):
         def read(week):
@@ -279,10 +311,12 @@ class RefreshTests(unittest.TestCase):
         report, games, teams = audit_weeks(2026, 2, read)
         report['regular_season_complete'] = True
         values = awards(report, games, teams)
-        html, _ = render(report, values, True)
+        html, _, feed = render(report, values, True)
         self.assertNotIn('Player 1 — Home', html)
-        reviewed, _ = render(report, values, True, accept_rules=True)
+        reviewed, _, reviewed_feed = render(report, values, True, accept_rules=True)
         self.assertIn('Player 1 — Home', reviewed)
+        self.assertNotIn('Performance of the Year', {row['title'] for row in feed['awards']})
+        self.assertIn('Performance of the Year', {row['title'] for row in reviewed_feed['awards']})
 
 
 def nfl_schedule(home_team=8, season=2026):

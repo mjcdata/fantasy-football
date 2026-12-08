@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "season": 2026,
+  "throughWeek": 12,
+  "trophies": [
+    {
+      "team": "Reigning and Defending…",
+      "count": 4
+    },
+    {
+      "team": "BearRillas",
+      "count": 2
+    },
+    {
+      "team": "The Empire",
+      "count": 2
+    },
+    {
+      "team": "Thunderboltz",
+      "count": 1
+    },
+    {
+      "team": "Ronnie's Remarkable Team",
+      "count": 1
+    },
+    {
+      "team": "High Rollers",
+      "count": 1
+    },
+    {
+      "team": "Lemon Pepper Steppers",
+      "count": 1
+    },
+    {
+      "team": "Ascend with Me",
+      "count": 1
+    }
+  ],
+  "awards": [
+    {
+      "title": "Best Offense",
+      "summary": "Reigning and Defending... — 1,411.02 skill-position points"
+    },
+    {
+      "title": "Best Defense",
+      "summary": "The Empire — 112.00 D/ST points"
+    },
+    {
+      "title": "Best Kicker",
+      "summary": "Thunderboltz — 139.00 kicker points"
+    },
+    {
+      "title": "Coach of the Year",
+      "summary": "Ronnie's Remarkable Team — 89.1% lineup efficiency"
+    },
+    {
+      "title": "Luckiest Team",
+      "summary": "High Rollers — 8 wins vs 6.11 expected"
+    },
+    {
+      "title": "Unluckiest Team",
+      "summary": "The Lemon Pepper Steppers — 4-8 vs 6.00 expected"
+    },
+    {
+      "title": "Comeback Team",
+      "summary": "Reigning and Defending... — 2-4 first half, 5-1 second half"
+    },
+    {
+      "title": "Boom or Bust",
+      "summary": "Reigning and Defending... — 86.74 one week, 197.96 the next"
+    },
+    {
+      "title": "Performance of the Year",
+      "summary": "Jahmyr Gibbs — 48.2 points, Week 12 (Thanksgiving)"
+    },
+    {
+      "title": "Beatdown of the Year",
+      "summary": "Reigning 197.96 def. Burners 69.90, Week 8 (128.06 margin)"
+    },
+    {
+      "title": "Nail-biter of the Year",
+      "summary": "BearRillas 89.80 def. Steppers 89.30, Week 8 (0.50 points)"
+    },
+    {
+      "title": "Deepest Bench",
+      "summary": "BearRillas — 738.80 bench points"
+    },
+    {
+      "title": "Worst Week",
+      "summary": "Ascend with Me — 20.30 points, Week 9"
+    }
+  ]
+}
