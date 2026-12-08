@@ -3,6 +3,7 @@
 from collections import defaultdict
 from decimal import Decimal, ROUND_CEILING
 from html import escape
+import json
 from pathlib import Path
 from string import Template
 
@@ -82,7 +83,9 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
     if include_results and (season, week) == (2026, 12):
         # This reviewed archival recap is intentionally separate from award verification.
         return tuple((RECAPS / f'week12-recap.{suffix}').read_text(encoding='utf-8').rstrip()
-                     for suffix in ('html', 'md'))
+                     for suffix in ('html', 'md')) + (
+            json.loads((RECAPS / 'week12-awards.json').read_text(encoding='utf-8')),
+        )
 
     end = report['regular_season_end']
     status = f'Through Week {week}'
@@ -101,7 +104,7 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
                              .to_integral_value(rounding=ROUND_CEILING)) * 50)
     trophy = defaultdict(list)
     team_names = dict(team_names or {})
-    cards, rows = {}, []
+    cards, rows, public_awards = {}, [], []
     for award in AWARDS:
         result = values[award]
         candidates = shown.get(award, result if isinstance(result, list) else [])
@@ -143,13 +146,16 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
             content = f'<div>{content}</div>{scores}'
         cards[award] = f'          <div class="{css}">\n            {content}\n          </div>'
         summary = ' / '.join(candidate.summary for candidate in candidates) if show else reason
+        if show:
+            public_awards.append({'title': award, 'summary': summary})
         summary = escape(f'{badge} · {summary}').replace('|', '&#124;').replace('\n', ' ')
         rows.append(f'| {award} | {summary} |')
 
     max_trophies = max(map(len, trophy.values()), default=1)
-    trophy_rows = []
+    trophy_rows, public_trophies = [], []
     for team, titles in sorted(trophy.items(), key=lambda item: (-len(item[1]), team_names.get(item[0], ''))):
         name = team_names.get(team, f'Team {team}')
+        public_trophies.append({'team': name, 'count': len(titles)})
         width = 100 * len(titles) / max_trophies
         trophy_rows.append(f"""          <div class="lb-row">
             <div class="tname">{escape(name)}<small>{escape(' · '.join(titles))}</small></div>
@@ -175,7 +181,11 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
     ).rstrip()
     markdown = (f'## {season} awards · {status}\n\n{season_note}.\n\n'
                 '| Award | Status or result |\n| --- | --- |\n' + '\n'.join(rows))
-    return '\n'.join(line.rstrip() for line in html.splitlines()), markdown
+    public_feed = {
+        'version': 1, 'season': season, 'throughWeek': week,
+        'trophies': public_trophies, 'awards': public_awards,
+    }
+    return '\n'.join(line.rstrip() for line in html.splitlines()), markdown, public_feed
 
 
 def render_candidate(award, candidate, week, game_scale, values):

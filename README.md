@@ -55,8 +55,15 @@ archived display.
 The command reads public ESPN matchup records and writes a report with no
 winner values. Use `--write-displays` to regenerate the self-contained HTML
 and this table from the same calculation. Add `--include-results` to
-display eligible results locally. The 2026 Week 12 display uses the archived recap. Inspect the report and both display
-files before any publication. Use Week 14 only once ESPN advances beyond it
+display eligible results locally and also generate [awards.json](awards.json), the
+small feed read by the [portfolio](https://malcolmjconnor.com/projects/fantasy-football).
+The feed contains the season, cutoff week, eligible award summaries, and trophy
+counts. It does not contain ESPN responses, rosters, or audit details. The
+2026 Week 12 display and feed match the approved archive. Report-only runs
+and runs without `--include-results` do not update the feed. Keep previews local.
+Review the report, HTML, README, and feed; publish the three public files together.
+Once GitHub Pages serves the new file, the portfolio reads it on page load
+without a portfolio rebuild. Use Week 14 only once ESPN advances beyond it
 and the regular-season inputs reconcile.
 
 The report checks schedule IDs, completed matchups, team coverage, lineup
