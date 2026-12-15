@@ -77,11 +77,15 @@ of this file is season-independent.
 
 ## Pushing changes
 
+- Changes go through pull requests (Malcolm's direction, Dec 15, 2026):
+  push to a branch, open a PR, and Malcolm merges it. No direct pushes
+  to main.
 - Keep the docs in sync: when a change affects the README or this file (a
   new feature, new season values, a changed method), update them in the same
-  push.
+  PR.
 - Hosting: GitHub Pages serves `fantasy-elite-awards.html` from the main
-  branch root, so pushing an updated file publishes it automatically.
+  branch root, so merging a PR that updates the file publishes it
+  automatically.
   Live URL: https://mjcdata.github.io/fantasy-football/fantasy-elite-awards.html
 - The GitHub push tool only handles UTF-8 text files. Image files such as
   `banner.png` have to be uploaded on the GitHub website instead.
