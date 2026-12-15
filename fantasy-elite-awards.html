@@ -212,6 +212,20 @@
       .chart-placeholder { margin-top: 12px; }
       .chart-placeholder .track { margin-top: 8px; }
       .card .winner, .bar-row .blabel, .lb-row .tname { overflow-wrap: anywhere; }
+
+      /* ---------- Podium ---------- */
+      .podium { list-style: none; margin: 16px 0 0; padding: 12px 0 0; border-top: 1px solid var(--line); }
+      .podium li { display: flex; align-items: baseline; gap: 10px; margin: 6px 0; font-size: .92rem; }
+      .podium .place {
+        font-family: "Oswald", sans-serif; font-weight: 700; font-size: .78rem;
+        text-transform: uppercase; letter-spacing: .06em; color: var(--gold);
+        flex: none; width: 30px;
+      }
+      .podium .pteam { font-weight: 600; }
+      .podium .pval { margin-left: auto; font-family: "Oswald", sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--ink-soft); text-align: right; }
+      .featured .podium { border-top-color: rgba(255,255,255,.25); }
+      .featured .podium .pval { color: #cfdfce; }
+      .podium-note { font-size: .8rem; color: var(--ink-soft); margin: 8px 0 0; }
     </style>
   </head>
   <body>
@@ -221,7 +235,7 @@
       <header class="hero">
         <p class="league-line">The Fantasy Elite Invitational · 2026 Season</p>
         <h1>End-of-Season Awards</h1>
-        <p class="hero-sub">Thirteen pieces of hardware for the 2026 regular season — the best offenses, the luckiest schedules, the biggest beatdown, and the week everyone would rather forget.</p>
+        <p class="hero-sub">Thirteen pieces of hardware for the 2026 regular season — the best offenses, the luckiest schedules, the biggest beatdown, and the week everyone would rather forget. Every award shows its full podium: first, second, and third.</p>
         <div class="hero-meta">
           <strong class="coverage">Through Week 14</strong>
           <span><strong>13</strong> awards</span>
@@ -236,33 +250,43 @@
         </div>
         <div class="card">
           <div class="lb-row">
+            <div class="tname">Reigning and Defending...<small>Best Offense · Boom or Bust · Beatdown of the Year</small></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:100%"></div></div>
+            <div class="count">3</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">BearRillas<small>Deepest Bench · Nail-biter of the Year</small></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:66.7%"></div></div>
+            <div class="count">2</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">Ronnie&#x27;s Remarkable Team<small>Best Defense · Coach of the Year</small></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:66.7%"></div></div>
+            <div class="count">2</div>
+          </div>
+          <div class="lb-row">
+            <div class="tname">Thunderboltz<small>Best Kicker · Comeback Team of the Year</small></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:66.7%"></div></div>
+            <div class="count">2</div>
+          </div>
+          <div class="lb-row">
             <div class="tname">Ascend with Me<small>Worst Week</small></div>
-            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:100.0%"></div></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:33.3%"></div></div>
             <div class="count">1</div>
           </div>
           <div class="lb-row">
             <div class="tname">High Rollers<small>Luckiest Team</small></div>
-            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:100.0%"></div></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:33.3%"></div></div>
             <div class="count">1</div>
           </div>
           <div class="lb-row">
-            <div class="tname">Reigning and Defending...<small>Beatdown of the Year</small></div>
-            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:100.0%"></div></div>
-            <div class="count">1</div>
-          </div>
-          <div class="lb-row">
-            <div class="tname">Ronnie&#x27;s Remarkable Team<small>Best Defense</small></div>
-            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:100.0%"></div></div>
+            <div class="tname">The Empire<small>Performance of the Year</small></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:33.3%"></div></div>
             <div class="count">1</div>
           </div>
           <div class="lb-row">
             <div class="tname">The Lemon Pepper Steppers<small>Unluckiest Team</small></div>
-            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:100.0%"></div></div>
-            <div class="count">1</div>
-          </div>
-          <div class="lb-row">
-            <div class="tname">Thunderboltz<small>Best Kicker</small></div>
-            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:100.0%"></div></div>
+            <div class="lb-track" aria-hidden="true"><div class="lb-fill" style="width:33.3%"></div></div>
             <div class="count">1</div>
           </div>
         </div>
@@ -270,8 +294,16 @@
 
       <section aria-labelledby="poty-h">
           <div class="featured">
-            <div><p class="award-name" id="poty-h">Performance of the Year</p>
-            <p class="stat-line">—</p></div>
+            <div>
+              <p class="award-name" id="poty-h">Performance of the Year</p>
+              <p class="winner">Jahmyr Gibbs</p>
+              <p>The Empire · Week 12, Thanksgiving. The highest single-player score of the season — 21 carries for 205 yards and 3 touchdowns, plus 5 catches for 47 more.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">Christian McCaffrey · Steppers</span><span class="pval">46.30 · Week 10</span></li>
+              <li><span class="place">3rd</span><span class="pteam">Tetairoa McMillan · Reigning</span><span class="pval">45.20 · Week 4</span></li>
+            </ol>
+            </div>
+            <div class="score">48.20<small>points</small></div>
           </div>
       </section>
 
@@ -283,15 +315,33 @@
         <div class="grid-3">
           <div class="card">
             <p class="award-name">Best Offense</p>
-            <p class="stat-line">—</p>
+            <p class="winner">Reigning and Defending...</p>
+            <div class="big-num">1,637.34 <span class="unit">skill pts</span></div>
+            <p class="per-week"><strong>117.0 points a week</strong> from QB, RB, WR, TE and FLEX — the league&#x27;s best offense, and it still missed the playoffs.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">BearRillas</span><span class="pval">1,512.96</span></li>
+              <li><span class="place">3rd</span><span class="pteam">The Empire</span><span class="pval">1,475.66</span></li>
+            </ol>
           </div>
           <div class="card">
             <p class="award-name">Best Defense</p>
-<p class="winner">Ronnie&#x27;s Remarkable Team</p><div class="big-num">135.00 <span class="unit">D/ST pts</span></div><p class="per-week"><strong>9.6 points a week</strong>.</p>
+            <p class="winner">Ronnie&#x27;s Remarkable Team</p>
+            <div class="big-num">135.00 <span class="unit">D/ST pts</span></div>
+            <p class="per-week"><strong>9.6 points a week</strong>. Took the title from the Empire over the final two weeks, 30–12.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">The Empire</span><span class="pval">124.00</span></li>
+              <li><span class="place">3rd</span><span class="pteam">High Rollers</span><span class="pval">112.00</span></li>
+            </ol>
           </div>
           <div class="card">
             <p class="award-name">Best Kicker</p>
-<p class="winner">Thunderboltz</p><div class="big-num">150.00 <span class="unit">K pts</span></div><p class="per-week"><strong>10.7 points a week</strong>.</p>
+            <p class="winner">Thunderboltz</p>
+            <div class="big-num">150.00 <span class="unit">K pts</span></div>
+            <p class="per-week"><strong>10.7 points a week</strong> from the most ignored roster spot in fantasy.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">BearRillas</span><span class="pval">138.00</span></li>
+              <li><span class="place">3rd</span><span class="pteam">High Rollers</span><span class="pval">130.00</span></li>
+            </ol>
           </div>
         </div>
       </section>
@@ -304,11 +354,23 @@
         <div class="grid">
           <div class="card">
             <p class="award-name">Coach of the Year</p>
-            <p class="stat-line">—</p>
+            <p class="winner">Ronnie&#x27;s Remarkable Team</p>
+            <div class="big-num">89.8<span class="unit">% efficiency</span></div>
+            <p class="per-week">Started <strong>89.8% of the best possible lineup</strong> all season — only 193.86 points left on the bench, fewest in the league.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">Reigning and Defending...</span><span class="pval">88.4%</span></li>
+              <li><span class="place">3rd</span><span class="pteam">BearRillas</span><span class="pval">88.2%</span></li>
+            </ol>
           </div>
           <div class="card">
             <p class="award-name">Deepest Bench</p>
-            <p class="stat-line">—</p>
+            <p class="winner">BearRillas</p>
+            <div class="big-num">814.94 <span class="unit">bench pts</span></div>
+            <p class="per-week"><strong>58.2 points a week</strong> sitting unused — the deepest roster in the league, just ahead of the Empire.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">The Empire</span><span class="pval">809.58</span></li>
+              <li><span class="place">3rd</span><span class="pteam">Ascend with Me</span><span class="pval">806.64</span></li>
+            </ol>
           </div>
         </div>
       </section>
@@ -321,7 +383,8 @@
         <div class="grid">
           <div class="card">
             <p class="award-name">Luckiest Team</p>
-<p class="winner">High Rollers</p><div class="bars">
+            <p class="winner">High Rollers</p>
+            <div class="bars">
               <div class="bar-row">
                 <span class="blabel">Actual wins</span>
                 <div class="track" aria-hidden="true"><div class="fill green" style="width:71.43%"></div></div>
@@ -332,11 +395,18 @@
                 <div class="track" aria-hidden="true"><div class="fill muted" style="width:50.00%"></div></div>
                 <span class="bval">7.00</span>
               </div>
-            </div><p class="delta">+3.00 wins</p>
+            </div>
+            <p class="delta up">+3.00 wins</p>
+            <p class="per-week">A 7-win team by scoring that finished 10-4 and took the 1 seed.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">Anthony&#x27;s Awesome Team</span><span class="pval">+1.67</span></li>
+              <li><span class="place">3rd</span><span class="pteam">Thunderboltz · Ronnie&#x27;s (tie)</span><span class="pval">+0.78</span></li>
+            </ol>
           </div>
           <div class="card">
             <p class="award-name">Unluckiest Team</p>
-<p class="winner">The Lemon Pepper Steppers</p><div class="bars">
+            <p class="winner">The Lemon Pepper Steppers</p>
+            <div class="bars">
               <div class="bar-row">
                 <span class="blabel">Actual wins</span>
                 <div class="track" aria-hidden="true"><div class="fill red" style="width:28.57%"></div></div>
@@ -347,7 +417,13 @@
                 <div class="track" aria-hidden="true"><div class="fill muted" style="width:48.41%"></div></div>
                 <span class="bval">6.78</span>
               </div>
-            </div><p class="delta">-2.78 wins</p>
+            </div>
+            <p class="delta down">−2.78 wins</p>
+            <p class="per-week">Scored like a .500 team, finished 4-10. The schedule owed them almost three wins.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">Ascend with Me</span><span class="pval">−2.22</span></li>
+              <li><span class="place">3rd</span><span class="pteam">Reigning and Defending...</span><span class="pval">−0.88</span></li>
+            </ol>
           </div>
         </div>
         <p class="chart-note">Win bars scaled to a 14-win maximum.</p>
@@ -360,11 +436,36 @@
         <div class="grid">
           <div class="card">
             <p class="award-name">Comeback Team of the Year</p>
-            <p class="stat-line">—</p>
+            <p class="winner">Thunderboltz</p>
+            <div class="halves">
+              <div class="half">
+                <p class="half-label">Weeks 1–7</p>
+                <p class="half-record">3-4</p>
+                <div class="blocks" aria-hidden="true"><span class="l"></span><span class="w"></span><span class="l"></span><span class="w"></span><span class="w"></span><span class="l"></span><span class="l"></span></div>
+              </div>
+              <div class="half">
+                <p class="half-label">Weeks 8–14</p>
+                <p class="half-record">6-1</p>
+                <div class="blocks" aria-hidden="true"><span class="w"></span><span class="l"></span><span class="w"></span><span class="w"></span><span class="w"></span><span class="w"></span><span class="w"></span></div>
+              </div>
+            </div>
+            <p class="per-week" style="margin-top:12px;">From 3-4 to the 3 seed — the best second half in the league.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">The Empire · 3-4 → 5-2 (tie)</span><span class="pval">+2</span></li>
+              <li><span class="place">2nd</span><span class="pteam">Reigning and Defending... · 3-4 → 5-2 (tie)</span><span class="pval">+2</span></li>
+            </ol>
+            <p class="podium-note">No distinct third place — the next-best improvement was 0.</p>
           </div>
           <div class="card">
             <p class="award-name">Boom or Bust</p>
-            <p class="stat-line">—</p>
+            <p class="winner">Reigning and Defending...</p>
+            <div class="big-num">111.22 <span class="unit">pt range</span></div>
+            <p class="per-week">From <strong>86.74 in Week 1</strong> to <strong>197.96 in Week 8</strong> — no team swung harder between its floor and its ceiling.</p>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">Ascend with Me</span><span class="pval">114.42</span></li>
+              <li><span class="place">3rd</span><span class="pteam">The Empire</span><span class="pval">104.00</span></li>
+            </ol>
+            <p class="podium-note">Ascend&#x27;s range is the league&#x27;s largest on raw numbers, but it hinges on the 20.30 no-show week that already wins Worst Week — so the award stays with Reigning.</p>
           </div>
         </div>
       </section>
@@ -376,10 +477,12 @@
         <div class="grid">
           <div class="card">
             <p class="award-name">Beatdown of the Year</p>
-<p class="winner">Reigning and Defending... 197.96 — Burners 69.90</p><p class="stat-line">Week 8 · 128.06 points</p><div class="bars">
+            <p class="winner">Reigning and Defending... 197.96 — Burners 69.90</p>
+            <p class="stat-line">Week 8 · <strong>128.06-point margin</strong></p>
+            <div class="bars">
               <div class="bar-row">
                 <span class="blabel">Reigning and Defending...</span>
-                <div class="track" aria-hidden="true"><div class="fill " style="width:98.98%"></div></div>
+                <div class="track" aria-hidden="true"><div class="fill" style="width:98.98%"></div></div>
                 <span class="bval">197.96</span>
               </div>
               <div class="bar-row">
@@ -388,10 +491,31 @@
                 <span class="bval">69.90</span>
               </div>
             </div>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">High Rollers 148.98 def. Ascend 67.00 · W8</span><span class="pval">81.98</span></li>
+              <li><span class="place">3rd</span><span class="pteam">Thunderboltz 133.74 def. Ascend 52.06 · W10</span><span class="pval">81.68</span></li>
+            </ol>
           </div>
           <div class="card">
             <p class="award-name">Nail-biter of the Year</p>
-            <p class="stat-line">—</p>
+            <p class="winner">BearRillas 89.80 — Steppers 89.30</p>
+            <p class="stat-line">Week 8 · <strong>0.50-point margin</strong></p>
+            <div class="bars">
+              <div class="bar-row">
+                <span class="blabel">BearRillas</span>
+                <div class="track" aria-hidden="true"><div class="fill" style="width:44.90%"></div></div>
+                <span class="bval">89.80</span>
+              </div>
+              <div class="bar-row">
+                <span class="blabel">Steppers</span>
+                <div class="track" aria-hidden="true"><div class="fill muted" style="width:44.65%"></div></div>
+                <span class="bval">89.30</span>
+              </div>
+            </div>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">Thunderboltz 129.96 def. Empire 129.06 · W8</span><span class="pval">0.90</span></li>
+              <li><span class="place">3rd</span><span class="pteam">Anthony&#x27;s 125.58 def. Steppers 124.66 · W11</span><span class="pval">0.92</span></li>
+            </ol>
           </div>
         </div>
         <p class="chart-note">Score bars in this section share one scale, 0–200 points.</p>
@@ -403,18 +527,25 @@
         </div>
           <div class="card">
             <p class="award-name">Worst Week</p>
-<p class="winner">Ascend with Me</p><div class="big-num">20.30 <span class="unit">total points</span></div><div class="bars">
+            <p class="winner">Ascend with Me</p>
+            <div class="big-num">20.30 <span class="unit">total points</span></div>
+            <p class="per-week">Week 9. The whole starting lineup, outscored by Jahmyr Gibbs alone in Week 12 — more than twice over.</p>
+            <div class="bars">
               <div class="bar-row">
                 <span class="blabel">Week 9</span>
                 <div class="track" aria-hidden="true"><div class="fill red" style="width:10.15%"></div></div>
                 <span class="bval">20.30</span>
               </div>
               <div class="bar-row">
-                <span class="blabel">Season’s best week</span>
+                <span class="blabel">Season&#x27;s best week</span>
                 <div class="track" aria-hidden="true"><div class="fill muted" style="width:98.98%"></div></div>
                 <span class="bval">197.96</span>
               </div>
             </div>
+            <ol class="podium">
+              <li><span class="place">2nd</span><span class="pteam">Anthony&#x27;s Awesome Team · Week 5</span><span class="pval">64.64</span></li>
+              <li><span class="place">3rd</span><span class="pteam">Burners · Week 8</span><span class="pval">69.90</span></li>
+            </ol>
           </div>
       </section>
 

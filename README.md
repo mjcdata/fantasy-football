@@ -8,8 +8,8 @@ Home for Malcolm's 2026 ESPN fantasy football league,
 ## What's in here
 
 - **End-of-season awards site** — one feature of this repo. Every award
-  and the numbers behind it, through Week 14 (final regular season;
-  awards still marked provisional in the table below await verification):
+  and the numbers behind it, through Week 14 (final regular season,
+  all 13 awards final with full podiums):
   **[End-of-Season Awards](https://mjcdata.github.io/fantasy-football/fantasy-elite-awards.html)**
   (or open `fantasy-elite-awards.html` in this repo to view the same page
   locally). Hosted by GitHub Pages from the main branch, so pushing an
@@ -18,23 +18,29 @@ Home for Malcolm's 2026 ESPN fantasy football league,
 <!-- BEGIN AWARDS -->
 ## 2026 awards · Through Week 14
 
-Regular season complete.
+Regular season complete. All 13 awards are final; each lists its full
+podium (1st · 2nd · 3rd).
 
-| Award | Status or result |
+| Award | Podium |
 | --- | --- |
-| Best Offense | Provisional · Incomplete or unreconciled starter actuals |
-| Best Defense | Final · Ronnie&#x27;s Remarkable Team · 135.00 points |
-| Best Kicker | Final · Thunderboltz · 150.00 points |
-| Coach of the Year | Provisional · Historical bench coverage unverified |
-| Luckiest Team | Final · High Rollers · 10 wins vs 7.00 expected |
-| Unluckiest Team | Final · The Lemon Pepper Steppers · 4 wins vs 6.78 expected |
-| Comeback Team | Provisional · Award rule pending review |
-| Boom or Bust | Provisional · Existing calculation pending source verification |
-| Performance of the Year | Provisional · Incomplete or unreconciled starter actuals |
-| Beatdown of the Year | Final · Reigning and Defending... 197.96 — Burners 69.90 · Week 8 · 128.06 points |
-| Nail-biter of the Year | Provisional · Award rule pending review |
-| Deepest Bench | Provisional · Historical bench coverage unverified |
-| Worst Week | Final · Ascend with Me · Week 9 · 20.30 points |
+| Best Offense | Reigning and Defending... · 1,637.34 skill points · BearRillas · 1,512.96 · The Empire · 1,475.66 |
+| Best Defense | Ronnie&#x27;s Remarkable Team · 135.00 points · The Empire · 124.00 · High Rollers · 112.00 |
+| Best Kicker | Thunderboltz · 150.00 points · BearRillas · 138.00 · High Rollers · 130.00 |
+| Coach of the Year | Ronnie&#x27;s Remarkable Team · 89.8% lineup efficiency · Reigning and Defending... · 88.4% · BearRillas · 88.2% |
+| Luckiest Team | High Rollers · 10 wins vs 7.00 expected (+3.00) · Anthony&#x27;s Awesome Team · +1.67 · Thunderboltz and Ronnie&#x27;s Remarkable Team tied · +0.78 |
+| Unluckiest Team | The Lemon Pepper Steppers · 4 wins vs 6.78 expected (−2.78) · Ascend with Me · −2.22 · Reigning and Defending... · −0.88 |
+| Comeback Team | Thunderboltz · 3-4 → 6-1 (+3) · The Empire and Reigning and Defending... tied · 3-4 → 5-2 (+2) · no distinct 3rd |
+| Boom or Bust | Reigning and Defending... · 111.22-point range (86.74 Week 1 to 197.96 Week 8) · Ascend with Me · 114.42 · The Empire · 104.00 |
+| Performance of the Year | Jahmyr Gibbs (The Empire) · 48.20, Week 12 · Christian McCaffrey (The Lemon Pepper Steppers) · 46.30, Week 10 · Tetairoa McMillan (Reigning and Defending...) · 45.20, Week 4 |
+| Beatdown of the Year | Reigning and Defending... 197.96 — Burners 69.90 · Week 8 · 128.06 points · High Rollers 148.98 — Ascend with Me 67.00 · Week 8 · 81.98 · Thunderboltz 133.74 — Ascend with Me 52.06 · Week 10 · 81.68 |
+| Nail-biter of the Year | BearRillas 89.80 — The Lemon Pepper Steppers 89.30 · Week 8 · 0.50 points · Thunderboltz 129.96 — The Empire 129.06 · Week 8 · 0.90 · Anthony&#x27;s Awesome Team 125.58 — The Lemon Pepper Steppers 124.66 · Week 11 · 0.92 |
+| Deepest Bench | BearRillas · 814.94 bench points · The Empire · 809.58 · Ascend with Me · 806.64 |
+| Worst Week | Ascend with Me · Week 9 · 20.30 points · Anthony&#x27;s Awesome Team · Week 5 · 64.64 · Burners · Week 8 · 69.90 |
+
+Boom or Bust note: Ascend with Me&#x27;s raw range (114.42) is the league&#x27;s
+largest, but it hinges on the 20.30 no-show week that already wins Worst
+Week, so the award stays with Reigning and Defending... by Malcolm&#x27;s
+decision (Dec 15, 2026); Ascend is shown 2nd on range.
 <!-- END AWARDS -->
 
 ## Refresh locally
@@ -62,7 +68,10 @@ The feed contains the season, cutoff week, eligible award summaries, and trophy
 counts. It does not contain ESPN responses, rosters, or audit details. The
 2026 Week 14 display and feed were published Dec 15, 2026, after ESPN
 advanced to Week 15 and all 140 team-weeks reconciled exactly; the Week 12
-recap remains in `recaps/` as the approved archive. Report-only runs
+recap remains in `recaps/` as the approved archive. The provisional awards
+from that first Week 14 publish were finalized the same day after an
+independent recomputation verified the numbers, and each award now shows
+its full podium (1st, 2nd, 3rd). Report-only runs
 and runs without `--include-results` do not update the feed. Keep previews local.
 Review the report, HTML, README, and feed; publish the three public files together.
 Once GitHub Pages serves the new file, the portfolio reads it on page load
@@ -100,12 +109,10 @@ need review because they can change which team or player leads an award:
 Outside the archived Week 12 recap, the generated awards table identifies calculations that use a proposed rule. After the regular season, review these defaults before using
 `--accept-proposed-rules` to enable the affected displays. The flag does not
 override missing or unreconciled inputs. Other awards with equal metrics are
-also displayed as provisional co-leaders pending the same review.
-
-Boom or Bust carries over the existing 2026 Week 12 wording and result as
-provisional. The refresh leaves later periods pending until the existing
-calculation can be reproduced. The provisional carryover stays out of the
-checked trophy tally.
+also displayed as provisional co-leaders pending the same review. For 2026,
+Malcolm reviewed and approved finalizing the awards on Dec 15, 2026,
+including keeping Boom or Bust with Reigning and Defending... (see the note
+under the awards table).
 
 ### Confirmed NFL bye zeroes
 

@@ -21,9 +21,8 @@ of this file is season-independent.
 - Malcolm's team: The Empire (teamId 1)
 - Regular season ends: Week 14
 - Playoff teams: 4, seeded by total points scored
-- Awards computed through: Week 14 (final regular season, refreshed Dec 15, 2026;
-  Coach of the Year, Deepest Bench, and Boom or Bust remain provisional pending
-  verification, as do the proposed-rule awards — see README)
+- Awards computed through: Week 14 (final regular season; all 13 awards
+  final with full podiums, finalized Dec 15, 2026 — see README)
 
 ## How the awards are computed
 
@@ -33,8 +32,9 @@ of this file is season-independent.
 - Historical bench coverage needs independent evidence before either bench-dependent
   award can be finalized. Coaching uses an eligible per-week lineup.
 - The final regular-season refresh ran Dec 15, 2026 (ESPN in Week 15, all 140
-  team-weeks reconciled exactly). Review the report before updating the local
-  displays and the status above.
+  team-weeks reconciled exactly). The awards were finalized the same day
+  after independent verification; each award shows its full podium. Review
+  the report before updating the local displays and the status above.
 
 ## ESPN API gotchas
 
