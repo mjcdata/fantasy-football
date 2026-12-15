@@ -8,32 +8,33 @@ Home for Malcolm's 2026 ESPN fantasy football league,
 ## What's in here
 
 - **End-of-season awards site** — one feature of this repo. Every award
-  and the numbers behind it, through Week 12:
+  and the numbers behind it, through Week 14 (final regular season;
+  awards still marked provisional in the table below await verification):
   **[End-of-Season Awards](https://mjcdata.github.io/fantasy-football/fantasy-elite-awards.html)**
   (or open `fantasy-elite-awards.html` in this repo to view the same page
   locally). Hosted by GitHub Pages from the main branch, so pushing an
   updated file updates the live site.
 
 <!-- BEGIN AWARDS -->
-## 2026 awards · Through Week 12
+## 2026 awards · Through Week 14
 
-| Award | Winner |
-|---|---|
-| Best Offense | Reigning and Defending... — 1,411.02 skill-position points |
-| Best Defense | The Empire — 112.00 D/ST points |
-| Best Kicker | Thunderboltz — 139.00 kicker points |
-| Coach of the Year | Ronnie's Remarkable Team — 89.1% lineup efficiency |
-| Luckiest Team | High Rollers — 8 wins vs 6.11 expected |
-| Unluckiest Team | The Lemon Pepper Steppers — 4-8 vs 6.00 expected |
-| Comeback Team | Reigning and Defending... — 2-4 first half, 5-1 second half |
-| Boom or Bust | Reigning and Defending... — 86.74 one week, 197.96 the next |
-| Performance of the Year | Jahmyr Gibbs — 48.2 points, Week 12 (Thanksgiving) |
-| Beatdown of the Year | Reigning 197.96 def. Burners 69.90, Week 8 (128.06 margin) |
-| Nail-biter of the Year | BearRillas 89.80 def. Steppers 89.30, Week 8 (0.50 points) |
-| Deepest Bench | BearRillas — 738.80 bench points |
-| Worst Week | Ascend with Me — 20.30 points, Week 9 |
+Regular season complete.
 
-This page preserves the original Week 12 recap. ESPN’s historical bench records may be incomplete, and the refresh counts only confirmed bye-week blanks as zero. The recap carries over its original results, including Best Offense, Performance of the Year, Coach of the Year, and Deepest Bench. Those figures were not independently verified by the refresh. The separate audit also calculated a different Unluckiest Team result.
+| Award | Status or result |
+| --- | --- |
+| Best Offense | Provisional · Incomplete or unreconciled starter actuals |
+| Best Defense | Final · Ronnie&#x27;s Remarkable Team · 135.00 points |
+| Best Kicker | Final · Thunderboltz · 150.00 points |
+| Coach of the Year | Provisional · Historical bench coverage unverified |
+| Luckiest Team | Final · High Rollers · 10 wins vs 7.00 expected |
+| Unluckiest Team | Final · The Lemon Pepper Steppers · 4 wins vs 6.78 expected |
+| Comeback Team | Provisional · Award rule pending review |
+| Boom or Bust | Provisional · Existing calculation pending source verification |
+| Performance of the Year | Provisional · Incomplete or unreconciled starter actuals |
+| Beatdown of the Year | Final · Reigning and Defending... 197.96 — Burners 69.90 · Week 8 · 128.06 points |
+| Nail-biter of the Year | Provisional · Award rule pending review |
+| Deepest Bench | Provisional · Historical bench coverage unverified |
+| Worst Week | Final · Ascend with Me · Week 9 · 20.30 points |
 <!-- END AWARDS -->
 
 ## Refresh locally
@@ -42,7 +43,7 @@ Python 3.9+ is sufficient. From the repository root, run:
 
 ```sh
 python3 -m unittest discover -s tests
-python3 scripts/refresh_awards.py --season 2026 --last-completed-week 12 --report /tmp/awards-audit.json
+python3 scripts/refresh_awards.py --season 2026 --last-completed-week 14 --report /tmp/awards-audit.json
 ```
 
 Run order: [Fetch ESPN data](scripts/fetch_espn_data.py) →
@@ -59,12 +60,13 @@ display eligible results locally and also generate [awards.json](awards.json), t
 small feed read by the [portfolio](https://malcolmjconnor.com/projects/fantasy-football).
 The feed contains the season, cutoff week, eligible award summaries, and trophy
 counts. It does not contain ESPN responses, rosters, or audit details. The
-2026 Week 12 display and feed match the approved archive. Report-only runs
+2026 Week 14 display and feed were published Dec 15, 2026, after ESPN
+advanced to Week 15 and all 140 team-weeks reconciled exactly; the Week 12
+recap remains in `recaps/` as the approved archive. Report-only runs
 and runs without `--include-results` do not update the feed. Keep previews local.
 Review the report, HTML, README, and feed; publish the three public files together.
 Once GitHub Pages serves the new file, the portfolio reads it on page load
-without a portfolio rebuild. Use Week 14 only once ESPN advances beyond it
-and the regular-season inputs reconcile.
+without a portfolio rebuild.
 
 The report checks schedule IDs, completed matchups, team coverage, lineup
 slots, missing actuals, and starter sums against weekly totals. It records
@@ -132,6 +134,7 @@ ESPN views cannot establish who occupied omitted roster slots.
 ## Files in this repo
 
 - `fantasy-elite-awards.html` — the awards site (dark theme), self-contained.
+- `awards.json` — minimal published results feed consumed by the portfolio.
 - `banner.png` — README banner image.
 - `README.md` — this file.
 - `AGENTS.md` — notes for AI agents working in this repo.
