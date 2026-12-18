@@ -6,12 +6,13 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-from calculate_awards import PROPOSED_RULES, awards
+from calculate_awards import AWARDS, PROPOSED_RULES, awards
 from fetch_espn_data import LEAGUE, endpoint, fetch, nfl_game_log, nfl_scoreboard
 from render_awards import render
 from verify_weekly_lineups import TOLERANCE, audit_weeks
 
 ROOT = Path(__file__).resolve().parents[1]
+REVIEWED_FINAL_RECAP = (2026, 14)
 
 
 def replace_block(path, start, end, body):
@@ -23,18 +24,32 @@ def replace_block(path, start, end, body):
     return f'{before}{start}\n{body}\n{end}{after}'
 
 
+def has_reviewed_final_recap(season, feed_path):
+    if season != REVIEWED_FINAL_RECAP[0] or not feed_path.is_file():
+        return False
+    feed = json.loads(feed_path.read_text(encoding='utf-8'))
+    return ((feed.get('season'), feed.get('throughWeek')) == REVIEWED_FINAL_RECAP
+            and {entry['title'] for entry in feed.get('awards', [])} == set(AWARDS))
+
+
 def write_displays(report, values, include_results, accept_rules=False, team_names=None):
+    feed_path = ROOT / 'awards.json'
+    # The reviewed 2026 results include manual decisions the renderer cannot reproduce.
+    if has_reviewed_final_recap(report['season'], feed_path):
+        return False
+
     html, markdown, public_feed = render(report, values, include_results, accept_rules, team_names)
     displays = ((ROOT / 'fantasy-elite-awards.html', html), (ROOT / 'README.md', markdown))
     updates = [(path, replace_block(path, '<!-- BEGIN AWARDS -->', '<!-- END AWARDS -->', body))
                for path, body in displays]
     if include_results:
         # Publish only the displayed award summaries and trophy counts, never the audit.
-        updates.append((ROOT / 'awards.json', json.dumps(public_feed, indent=2, ensure_ascii=False) + '\n'))
+        updates.append((feed_path, json.dumps(public_feed, indent=2, ensure_ascii=False) + '\n'))
     for path, content in updates:
         temporary = path.with_suffix(path.suffix + '.tmp')
         temporary.write_text(content, encoding='utf-8')
         temporary.replace(path)
+    return True
 
 
 def main():
@@ -78,8 +93,9 @@ def main():
     args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     if not report['matchup_coverage_complete']:
         parser.exit(1, 'Incomplete matchup coverage. See the report for affected weeks.\n')
-    if args.write_displays:
-        write_displays(report, values, args.include_results, args.accept_proposed_rules, names)
+    if args.write_displays and not write_displays(
+            report, values, args.include_results, args.accept_proposed_rules, names):
+        print('Audit report written. Preserved the reviewed 2026 Week 14 awards displays and feed.')
 
 
 if __name__ == '__main__':

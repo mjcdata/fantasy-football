@@ -82,16 +82,50 @@ class RefreshTests(unittest.TestCase):
             self.assertFalse(report['regular_season_complete'])
             self.assertEqual(report['reconciliation_counts'], {'exact': 24})
             self.assertEqual(report['award_status']['Deepest Bench'], 'Historical bench coverage unverified')
-            for filename in (*display_files, 'awards.json'):
-                self.assertEqual((root / filename).read_bytes(), (repo / filename).read_bytes(), filename)
+            for filename, suffix in zip(display_files, ('html', 'md')):
+                expected = (repo / 'recaps' / f'week12-recap.{suffix}').read_text().rstrip()
+                rendered = (root / filename).read_text().split('<!-- BEGIN AWARDS -->\n', 1)[1]
+                self.assertEqual(rendered.split('\n<!-- END AWARDS -->', 1)[0], expected)
+            self.assertEqual(json.loads((root / 'awards.json').read_text()),
+                             json.loads((repo / 'recaps' / 'week12-awards.json').read_text()))
+
+    def test_cli_keeps_published_final_displays_when_refreshing_2026(self):
+        repo = Path(__file__).resolve().parents[1]
+        files = ('fantasy-elite-awards.html', 'README.md', 'awards.json')
+        published = {name: (repo / name).read_bytes() for name in files}
+
+        for week, flags in ((14, []), (14, ['--include-results', '--accept-proposed-rules']),
+                            (12, ['--include-results'])):
+            with self.subTest(week=week, flags=flags), TemporaryDirectory() as sandbox:
+                root = Path(sandbox)
+                for name, content in published.items():
+                    (root / name).write_bytes(content)
+                report_path = root / 'report.json'
+                argv = ['refresh_awards.py', '--season', '2026', '--last-completed-week', str(week),
+                        '--report', str(report_path), '--write-displays', *flags]
+
+                def mocked_espn(url, timeout):
+                    scoring_week = int(parse_qs(urlsplit(url).query)['scoringPeriodId'][0])
+                    return BytesIO(json.dumps(payload(scoring_week, current=15)).encode())
+
+                with (patch.object(sys, 'argv', argv), patch.object(refresh_awards, 'ROOT', root),
+                      patch('fetch_espn_data.urlopen', side_effect=mocked_espn)):
+                    refresh_awards.main()
+
+                report = json.loads(report_path.read_text())
+                self.assertTrue(report['matchup_coverage_complete'])
+                self.assertEqual(report['requested_through'], week)
+                for name, content in published.items():
+                    self.assertEqual((root / name).read_bytes(), content, name)
 
     def test_only_including_display_results_replaces_the_feed(self):
         repo = Path(__file__).resolve().parents[1]
         with TemporaryDirectory() as sandbox:
             root = Path(sandbox)
-            for filename in ('fantasy-elite-awards.html', 'README.md', 'awards.json'):
+            for filename in ('fantasy-elite-awards.html', 'README.md'):
                 shutil.copyfile(repo / filename, root / filename)
             feed_path = root / 'awards.json'
+            shutil.copyfile(repo / 'recaps' / 'week12-awards.json', feed_path)
             original = feed_path.read_bytes()
 
             for week in (1, 2):
