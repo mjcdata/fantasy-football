@@ -13,7 +13,7 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
-from calculate_awards import awards
+from calculate_awards import Candidate, awards
 from fetch_espn_data import LEAGUE
 import refresh_awards
 from render_awards import render
@@ -100,6 +100,8 @@ class RefreshTests(unittest.TestCase):
                 root = Path(sandbox)
                 for name, content in published.items():
                     (root / name).write_bytes(content)
+                (root / 'recaps').mkdir()
+                shutil.copyfile(repo / 'recaps' / 'finalized-awards.json', root / 'recaps' / 'finalized-awards.json')
                 report_path = root / 'report.json'
                 argv = ['refresh_awards.py', '--season', '2026', '--last-completed-week', str(week),
                         '--report', str(report_path), '--write-displays', *flags]
@@ -117,6 +119,31 @@ class RefreshTests(unittest.TestCase):
                 self.assertEqual(report['requested_through'], week)
                 for name, content in published.items():
                     self.assertEqual((root / name).read_bytes(), content, name)
+
+    def test_finalization_record_works_for_a_different_season_and_cutoff(self):
+        repo = Path(__file__).resolve().parents[1]
+        feed = json.loads((repo / 'awards.json').read_text())
+        feed.update(season=2030, throughWeek=16)
+        with TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            feed_path = root / 'awards.json'
+            record = root / 'finalized-awards.json'
+            feed_path.write_text(json.dumps(feed))
+            self.assertFalse(refresh_awards.has_reviewed_final_recap(2030, feed_path, record))
+            record.write_text(json.dumps({'season': 2030, 'throughWeek': 16}))
+            self.assertTrue(refresh_awards.has_reviewed_final_recap(2030, feed_path, record))
+            self.assertFalse(refresh_awards.has_reviewed_final_recap(2031, feed_path, record))
+
+    def test_boom_or_bust_uses_the_same_status_rules_as_other_awards(self):
+        for week, expected in ((1, 'Provisional'), (14, 'Final')):
+            with self.subTest(week=week):
+                report, games, teams = audit_weeks(2026, week, lambda w: payload(w, current=15))
+                values = awards(report, games, teams)
+                values['Boom or Bust'] = [Candidate(1, 'Home', 'Home · 10-point range',
+                                                    Decimal('10'), (('Low', 10), ('High', 20)))]
+                _, markdown, _ = render(report, values, include_results=True)
+                self.assertIn(f'| Boom or Bust | {expected}', markdown)
+                self.assertNotIn('Week 12 carryover', markdown)
 
     def test_only_including_display_results_replaces_the_feed(self):
         repo = Path(__file__).resolve().parents[1]

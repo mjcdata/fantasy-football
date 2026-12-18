@@ -115,11 +115,9 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
             reason = 'Result withheld in this preview'
         elif candidates and not show:
             reason = 'Award rule pending review'
-        provisional = award == 'Boom or Bust' or not (show and finals_possible and not rule_pending)
+        provisional = not (show and finals_possible and not rule_pending)
         badge = 'Provisional' if provisional else 'Final'
-        if show and award == 'Boom or Bust':
-            badge += ' · Week 12 carryover'
-        elif show and rule_pending:
+        if show and rule_pending:
             badge += ' · Proposed rule'
         elif show and not report['regular_season_complete']:
             badge += f' · {status}'

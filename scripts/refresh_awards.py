@@ -12,7 +12,6 @@ from render_awards import render
 from verify_weekly_lineups import TOLERANCE, audit_weeks
 
 ROOT = Path(__file__).resolve().parents[1]
-REVIEWED_FINAL_RECAP = (2026, 14)
 
 
 def replace_block(path, start, end, body):
@@ -24,18 +23,21 @@ def replace_block(path, start, end, body):
     return f'{before}{start}\n{body}\n{end}{after}'
 
 
-def has_reviewed_final_recap(season, feed_path):
-    if season != REVIEWED_FINAL_RECAP[0] or not feed_path.is_file():
+def has_reviewed_final_recap(season, feed_path, finalization_path):
+    if not finalization_path.is_file() or not feed_path.is_file():
+        return False
+    finalized = json.loads(finalization_path.read_text(encoding='utf-8'))
+    if season != finalized['season']:
         return False
     feed = json.loads(feed_path.read_text(encoding='utf-8'))
-    return ((feed.get('season'), feed.get('throughWeek')) == REVIEWED_FINAL_RECAP
+    return ((feed.get('season'), feed.get('throughWeek')) == (season, finalized['throughWeek'])
             and {entry['title'] for entry in feed.get('awards', [])} == set(AWARDS))
 
 
 def write_displays(report, values, include_results, accept_rules=False, team_names=None):
     feed_path = ROOT / 'awards.json'
-    # The reviewed 2026 results include manual decisions the renderer cannot reproduce.
-    if has_reviewed_final_recap(report['season'], feed_path):
+    # Reviewed recaps can include manual decisions the renderer cannot reproduce.
+    if has_reviewed_final_recap(report['season'], feed_path, ROOT / 'recaps' / 'finalized-awards.json'):
         return False
 
     html, markdown, public_feed = render(report, values, include_results, accept_rules, team_names)
@@ -95,7 +97,7 @@ def main():
         parser.exit(1, 'Incomplete matchup coverage. See the report for affected weeks.\n')
     if args.write_displays and not write_displays(
             report, values, args.include_results, args.accept_proposed_rules, names):
-        print('Audit report written. Preserved the reviewed 2026 Week 14 awards displays and feed.')
+        print('Audit report written. Preserved the reviewed final awards displays and feed.')
 
 
 if __name__ == '__main__':

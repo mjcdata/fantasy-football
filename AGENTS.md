@@ -35,8 +35,9 @@ of this file is season-independent.
   team-weeks reconciled exactly). The awards were finalized the same day
   after independent verification; each award shows its full podium. Review
   the report before updating the local displays and the status above.
-- When the finalized 2026 Week 14 feed is present, keep all three published
-  awards outputs unchanged during a 2026 refresh; the audit report can still run.
+- When the published feed matches `recaps/finalized-awards.json`, preserve the
+  three reviewed displays during a refresh for that season. The audit still runs.
+  Update the record only after a new recap is reviewed and finalized.
 
 ## ESPN API gotchas
 
