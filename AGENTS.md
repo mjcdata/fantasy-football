@@ -38,6 +38,8 @@ of this file is season-independent.
 - When the published feed matches `recaps/finalized-awards.json`, preserve the
   three reviewed displays during a refresh for that season. The audit still runs.
   Update the record only after a new recap is reviewed and finalized.
+- Generate Boom or Bust from each team’s highest minus lowest verified regular-
+  season weekly score. Do not carry the reviewed 2026 exception into a new season.
 
 ## ESPN API gotchas
 

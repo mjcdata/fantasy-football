@@ -101,6 +101,12 @@ bench actuals still hold both awards, and incomplete starter actuals also
 hold Coach of the Year. The optimizer uses actual fantasy points, one
 player per active slot, and ESPN slot eligibility.
 
+**Boom or Bust:** For a generated recap, subtract each team’s lowest completed
+regular-season score from its highest. The weeks do not need to be consecutive;
+the largest range wins. The award needs at least two weeks and complete,
+reconciled weekly team scores. Ties follow the review rule below. The reviewed
+2026 exception stays in the published recap; it is not a rule for later seasons.
+
 All-play uses strict outscoring, as documented. The following defaults still
 need review because they can change which team or player leads an award:
 

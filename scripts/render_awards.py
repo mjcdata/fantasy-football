@@ -210,12 +210,9 @@ def render_candidate(award, candidate, week, game_scale, values):
         scale = max(game_scale, *(number for _, number in comparison))
         return title + big_number(candidate.stat, UNITS[award]) + bars(comparison, scale, colors)
     if award == 'Boom or Bust':
-        bust, boom = (number for _, number in candidate.bars)
-        copy = ('The widest single-team swing of the season, in back-to-back weeks: from a no-show '
-                f'<strong>{bust:.2f}</strong> straight to the league’s biggest week, <strong>{boom:.2f}</strong>.')
-        return (title + f'<p class="stat-line">{copy}</p>' + bars(candidate.bars, 200, ('muted', ''))
-                + f'<p style="margin:14px 0 0"><span class="delta up">{candidate.stat:.2f}</span> '
-                '<span style="color:var(--ink-soft)">points between the two weeks</span></p>')
+        copy = escape(candidate.summary.removeprefix(candidate.name + ' · '))
+        scale = max(game_scale, *(number for _, number in candidate.bars))
+        return title + f'<p class="stat-line">{copy}</p>' + bars(candidate.bars, scale, ('muted', ''))
     if award in ('Beatdown of the Year', 'Nail-biter of the Year'):
         scale = max(game_scale, *(number for _, number in candidate.bars))
         context = escape(candidate.summary.removeprefix(candidate.name + ' · '))
