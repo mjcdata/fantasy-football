@@ -3,14 +3,13 @@
 from collections import defaultdict
 from decimal import Decimal, ROUND_CEILING
 from html import escape
-import json
 from pathlib import Path
 from string import Template
 
 from calculate_awards import AWARDS, PROPOSED_RULES
+from read_archived_recap import read_archived_display
 
 TEMPLATE = Path(__file__).with_name('awards-content.html')
-RECAPS = TEMPLATE.parent.parent / 'recaps'
 UNITS = {'Best Offense': 'skill pts', 'Best Defense': 'D/ST pts',
          'Best Kicker': 'K pts', 'Deepest Bench': 'bench pts', 'Worst Week': 'total points'}
 DESCRIPTIONS = {
@@ -80,12 +79,10 @@ def half_records(halves):
 def render(report, values, include_results, accept_rules=False, team_names=None):
     week = report['requested_through']
     season = report['season']
-    if include_results and (season, week) == (2026, 12):
-        # This reviewed archival recap is intentionally separate from award verification.
-        return tuple((RECAPS / f'week12-recap.{suffix}').read_text(encoding='utf-8').rstrip()
-                     for suffix in ('html', 'md')) + (
-            json.loads((RECAPS / 'week12-awards.json').read_text(encoding='utf-8')),
-        )
+    if include_results:
+        archived_display = read_archived_display(season, week)
+        if archived_display is not None:
+            return archived_display
 
     end = report['regular_season_end']
     status = f'Through Week {week}'
@@ -115,11 +112,9 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
             reason = 'Result withheld in this preview'
         elif candidates and not show:
             reason = 'Award rule pending review'
-        provisional = award == 'Boom or Bust' or not (show and finals_possible and not rule_pending)
+        provisional = not (show and finals_possible and not rule_pending)
         badge = 'Provisional' if provisional else 'Final'
-        if show and award == 'Boom or Bust':
-            badge += ' · Week 12 carryover'
-        elif show and rule_pending:
+        if show and rule_pending:
             badge += ' · Proposed rule'
         elif show and not report['regular_season_complete']:
             badge += f' · {status}'
@@ -212,12 +207,9 @@ def render_candidate(award, candidate, week, game_scale, values):
         scale = max(game_scale, *(number for _, number in comparison))
         return title + big_number(candidate.stat, UNITS[award]) + bars(comparison, scale, colors)
     if award == 'Boom or Bust':
-        bust, boom = (number for _, number in candidate.bars)
-        copy = ('The widest single-team swing of the season, in back-to-back weeks: from a no-show '
-                f'<strong>{bust:.2f}</strong> straight to the league’s biggest week, <strong>{boom:.2f}</strong>.')
-        return (title + f'<p class="stat-line">{copy}</p>' + bars(candidate.bars, 200, ('muted', ''))
-                + f'<p style="margin:14px 0 0"><span class="delta up">{candidate.stat:.2f}</span> '
-                '<span style="color:var(--ink-soft)">points between the two weeks</span></p>')
+        copy = escape(candidate.summary.removeprefix(candidate.name + ' · '))
+        scale = max(game_scale, *(number for _, number in candidate.bars))
+        return title + f'<p class="stat-line">{copy}</p>' + bars(candidate.bars, scale, ('muted', ''))
     if award in ('Beatdown of the Year', 'Nail-biter of the Year'):
         scale = max(game_scale, *(number for _, number in candidate.bars))
         context = escape(candidate.summary.removeprefix(candidate.name + ' · '))

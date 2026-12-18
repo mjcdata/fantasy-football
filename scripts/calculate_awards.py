@@ -64,7 +64,7 @@ def awards(report, games, names):
                                      ('Season’s best week', best_team_score))))
         for sides in by_week.values() for side in sides], high=False)
 
-    luck, comebacks = [], []
+    luck, comebacks, swings = [], [], []
     scoring = defaultdict(list)
     performances, bench, coach = [], [], []
     all_sides = [side for sides in by_week.values() for side in sides]
@@ -95,6 +95,17 @@ def awards(report, games, names):
                      Candidate(team, name, f'{name} · {wins} wins vs {expected:.2f} expected',
                                wins - expected, (('Actual wins', Decimal(wins)), ('Expected wins', expected)))))
         sides.sort(key=lambda side: side['week'])
+        if reconciled and len(sides) >= 2:
+            low = min(sides, key=lambda side: (side['official'], side['week']))
+            high = max(sides, key=lambda side: (side['official'], side['week']))
+            points_range = high['official'] - low['official']
+            summary = (f"{name} · {points_range:,.2f}-point range "
+                       f"({low['official']:,.2f} Week {low['week']} to "
+                       f"{high['official']:,.2f} Week {high['week']})")
+            swings.append((points_range, Candidate(
+                team, name, summary, points_range,
+                ((f"Week {low['week']} low", low['official']),
+                 (f"Week {high['week']} high", high['official'])))))
         if last_week % 2 == 0:
             half = last_week // 2
             first = sum(side['win'] for side in sides[:half])
@@ -138,15 +149,12 @@ def awards(report, games, names):
     values['Luckiest Team'] = ranked(luck)
     values['Unluckiest Team'] = ranked(luck, high=False)
     values['Comeback Team'] = ranked(comebacks)
-    if (report['season'], last_week) == (2026, 12):
-        # Retain the requested Week 12 result as historical display copy, not a new calculation.
-        # Keep it out of the checked trophy count until the legacy inputs can be reproduced.
-        name = 'Reigning and Defending…'
-        values['Boom or Bust'] = [Candidate(None, name, f'{name} · 86.74 one week, 197.96 the next',
-                                           Decimal('111.22'), (('The bust', Decimal('86.74')),
-                                                              ('The boom', Decimal('197.96'))))]
+    if not reconciled:
+        values['Boom or Bust'] = 'Incomplete or unreconciled weekly team scores'
+    elif last_week < 2:
+        values['Boom or Bust'] = 'Requires at least two completed weeks'
     else:
-        values['Boom or Bust'] = 'Existing calculation pending source verification'
+        values['Boom or Bust'] = ranked(swings)
     values['Deepest Bench'] = ranked(bench)
     values['Coach of the Year'] = ranked(coach if len(coach) == len(names) else [])
     if not complete_bench:

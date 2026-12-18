@@ -13,9 +13,10 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 
-from calculate_awards import awards
+from calculate_awards import Candidate, awards
 from fetch_espn_data import LEAGUE
 import refresh_awards
+import read_archived_recap
 from render_awards import render
 from verify_weekly_lineups import audit_side, audit_weeks, bye_evidence, optimal_lineup
 
@@ -51,6 +52,20 @@ def payload(week, current=3, total=10):
     }
 
 
+def boom_or_bust_payload(week, away_scores=(140, 150, 200), mismatch=False):
+    home = (80, 120, 170)[week - 1]
+    away = away_scores[week - 1]
+    data = payload(week, current=4)
+    data['seasonId'] = 2030
+    data['settings']['scheduleSettings']['matchupPeriodCount'] = 3
+    data['schedule'][0].update(
+        winner='HOME' if home > away else 'TIE' if home == away else 'AWAY',
+        home=side(1, week, [player(1, 2, week, home - int(mismatch))], home),
+        away=side(2, week, [player(2, 2, week, away)], away),
+    )
+    return data
+
+
 class RefreshTests(unittest.TestCase):
     def test_cli_refresh_reproduces_archived_week_12_recap(self):
         repo = Path(__file__).resolve().parents[1]
@@ -82,16 +97,121 @@ class RefreshTests(unittest.TestCase):
             self.assertFalse(report['regular_season_complete'])
             self.assertEqual(report['reconciliation_counts'], {'exact': 24})
             self.assertEqual(report['award_status']['Deepest Bench'], 'Historical bench coverage unverified')
-            for filename in (*display_files, 'awards.json'):
-                self.assertEqual((root / filename).read_bytes(), (repo / filename).read_bytes(), filename)
+            self.assertEqual(report['award_status']['Boom or Bust'],
+                             'Provisional Week 12 carryover; not recalculated')
+            for filename, suffix in zip(display_files, ('html', 'md')):
+                expected = (repo / 'recaps' / f'week12-recap.{suffix}').read_text().rstrip()
+                rendered = (root / filename).read_text().split('<!-- BEGIN AWARDS -->\n', 1)[1]
+                self.assertEqual(rendered.split('\n<!-- END AWARDS -->', 1)[0], expected)
+            self.assertEqual(json.loads((root / 'awards.json').read_text()),
+                             json.loads((repo / 'recaps' / 'week12-awards.json').read_text()))
+
+    def test_cli_keeps_published_final_displays_when_refreshing_2026(self):
+        repo = Path(__file__).resolve().parents[1]
+        files = ('fantasy-elite-awards.html', 'README.md', 'awards.json')
+        published = {name: (repo / name).read_bytes() for name in files}
+
+        for week, flags in ((14, []), (14, ['--include-results', '--accept-proposed-rules']),
+                            (12, ['--include-results'])):
+            with self.subTest(week=week, flags=flags), TemporaryDirectory() as sandbox:
+                root = Path(sandbox)
+                for name, content in published.items():
+                    (root / name).write_bytes(content)
+                (root / 'recaps').mkdir()
+                shutil.copyfile(repo / 'recaps' / 'finalized-awards.json', root / 'recaps' / 'finalized-awards.json')
+                report_path = root / 'report.json'
+                argv = ['refresh_awards.py', '--season', '2026', '--last-completed-week', str(week),
+                        '--report', str(report_path), '--write-displays', *flags]
+
+                def mocked_espn(url, timeout):
+                    scoring_week = int(parse_qs(urlsplit(url).query)['scoringPeriodId'][0])
+                    return BytesIO(json.dumps(payload(scoring_week, current=15)).encode())
+
+                with (patch.object(sys, 'argv', argv), patch.object(refresh_awards, 'ROOT', root),
+                      patch('fetch_espn_data.urlopen', side_effect=mocked_espn)):
+                    refresh_awards.main()
+
+                report = json.loads(report_path.read_text())
+                self.assertTrue(report['matchup_coverage_complete'])
+                self.assertEqual(report['requested_through'], week)
+                for name, content in published.items():
+                    self.assertEqual((root / name).read_bytes(), content, name)
+
+    def test_finalization_record_works_for_a_different_season_and_cutoff(self):
+        repo = Path(__file__).resolve().parents[1]
+        feed = json.loads((repo / 'awards.json').read_text())
+        feed.update(season=2030, throughWeek=16)
+        with TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            feed_path = root / 'awards.json'
+            record = root / 'finalized-awards.json'
+            feed_path.write_text(json.dumps(feed))
+            self.assertFalse(refresh_awards.has_reviewed_final_recap(2030, feed_path, record))
+            record.write_text(json.dumps({'season': 2030, 'throughWeek': 16}))
+            self.assertTrue(refresh_awards.has_reviewed_final_recap(2030, feed_path, record))
+            self.assertFalse(refresh_awards.has_reviewed_final_recap(2031, feed_path, record))
+
+    def test_boom_or_bust_uses_the_same_status_rules_as_other_awards(self):
+        for week, expected in ((1, 'Provisional'), (14, 'Final')):
+            with self.subTest(week=week):
+                report, games, teams = audit_weeks(2026, week, lambda w: payload(w, current=15))
+                values = awards(report, games, teams)
+                values['Boom or Bust'] = [Candidate(1, 'Home', 'Home · 10-point range',
+                                                    Decimal('10'), (('Low', 10), ('High', 20)))]
+                _, markdown, _ = render(report, values, include_results=True)
+                self.assertIn(f'| Boom or Bust | {expected}', markdown)
+                self.assertNotIn('Week 12 carryover', markdown)
+
+    def test_future_boom_or_bust_is_calculated_and_published_with_nonconsecutive_weeks(self):
+        repo = Path(__file__).resolve().parents[1]
+        with TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            for filename in ('fantasy-elite-awards.html', 'README.md'):
+                shutil.copyfile(repo / filename, root / filename)
+            report_path = root / 'report.json'
+            argv = ['refresh_awards.py', '--season', '2030', '--last-completed-week', '3',
+                    '--report', str(report_path), '--write-displays', '--include-results']
+
+            def mocked_espn(url, timeout):
+                week = int(parse_qs(urlsplit(url).query)['scoringPeriodId'][0])
+                return BytesIO(json.dumps(boom_or_bust_payload(week)).encode())
+
+            with (patch.object(sys, 'argv', argv), patch.object(refresh_awards, 'ROOT', root),
+                  patch('fetch_espn_data.urlopen', side_effect=mocked_espn)):
+                refresh_awards.main()
+
+            feed = json.loads((root / 'awards.json').read_text())
+            boom = next(award for award in feed['awards'] if award['title'] == 'Boom or Bust')
+            self.assertEqual(boom['summary'], 'Home · 90.00-point range (80.00 Week 1 to 170.00 Week 3)')
+            self.assertIn('| Boom or Bust | Final · Home', (root / 'README.md').read_text())
+            page = (root / 'fantasy-elite-awards.html').read_text()
+            self.assertIn('90.00-point range (80.00 Week 1 to 170.00 Week 3)', page)
+            self.assertNotIn('in back-to-back weeks', page)
+
+    def test_boom_or_bust_can_tie_and_withholds_unverified_scores(self):
+        def tie(week):
+            return boom_or_bust_payload(week, away_scores=(80, 170, 100))
+
+        report, games, teams = audit_weeks(2030, 3, tie)
+        winners = awards(report, games, teams)['Boom or Bust']
+        self.assertEqual({winner.name for winner in winners}, {'Home', 'Away'})
+        self.assertTrue(all(winner.stat == Decimal('90') for winner in winners))
+
+        report, games, teams = audit_weeks(2030, 1, tie)
+        self.assertIn('two completed weeks', awards(report, games, teams)['Boom or Bust'])
+
+        report, games, teams = audit_weeks(
+            2030, 3, lambda week: boom_or_bust_payload(week, mismatch=(week == 2)))
+        self.assertIn('unreconciled', awards(report, games, teams)['Boom or Bust'])
 
     def test_only_including_display_results_replaces_the_feed(self):
         repo = Path(__file__).resolve().parents[1]
         with TemporaryDirectory() as sandbox:
             root = Path(sandbox)
-            for filename in ('fantasy-elite-awards.html', 'README.md', 'awards.json'):
+            for filename in ('fantasy-elite-awards.html', 'README.md'):
                 shutil.copyfile(repo / filename, root / filename)
             feed_path = root / 'awards.json'
+            shutil.copyfile(repo / 'recaps' / 'week12-awards.json', feed_path)
             original = feed_path.read_bytes()
 
             for week in (1, 2):
@@ -258,11 +378,13 @@ class RefreshTests(unittest.TestCase):
         for award in ('Best Offense', 'Performance of the Year'):
             self.assertIn('Incomplete', values[award])
 
-    def test_week_12_carries_over_original_boom_or_bust(self):
+    def test_week_12_renders_archive_without_changing_the_calculation(self):
         report, games, teams = audit_weeks(2026, 12, lambda week: payload(week, current=13))
         values = awards(report, games, teams)
         html, readme, feed = render(report, values, True, team_names=teams)
-        self.assertEqual(values['Boom or Bust'][0].name, 'Reigning and Defending…')
+        self.assertEqual({winner.name for winner in values['Boom or Bust']}, {'Home', 'Away'})
+        self.assertIn('Reigning and Defending...', next(award['summary']
+                      for award in feed['awards'] if award['title'] == 'Boom or Bust'))
         self.assertNotIn('Week 12 carryover', html)
         self.assertIn("Ronnie's Remarkable Team", html)
         self.assertIn('Jahmyr Gibbs', html)
@@ -277,6 +399,23 @@ class RefreshTests(unittest.TestCase):
         self.assertIn('historical bench records may be incomplete', readme)
         self.assertIn('The widest single-team swing of the season, in back-to-back weeks', html)
         self.assertIn('86.74 one week, 197.96 the next', readme)
+
+    def test_archived_recap_is_discovered_from_feed_metadata(self):
+        with TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            feed = {'season': 2031, 'throughWeek': 5, 'awards': []}
+            (root / 'different-awards.json').write_text(json.dumps(feed))
+            (root / 'different-recap.html').write_text('Archived HTML')
+            (root / 'different-recap.md').write_text('Archived Markdown')
+            notes = {'Boom or Bust': 'Archived audit note'}
+            (root / 'different-audit-notes.json').write_text(json.dumps(notes))
+
+            with patch.object(read_archived_recap, 'RECAPS', root):
+                self.assertEqual(read_archived_recap.read_archived_display(2031, 5),
+                                 ('Archived HTML', 'Archived Markdown', feed))
+                self.assertEqual(read_archived_recap.read_archived_audit_notes(2031, 5), notes)
+                self.assertIsNone(read_archived_recap.read_archived_display(2031, 6))
+                self.assertEqual(read_archived_recap.read_archived_audit_notes(2031, 6), {})
 
     def test_render_preserves_sections_and_withholds_unknown_results(self):
         report, games, teams = audit_weeks(2026, 2, payload)

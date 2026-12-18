@@ -6,8 +6,9 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-from calculate_awards import PROPOSED_RULES, awards
+from calculate_awards import AWARDS, PROPOSED_RULES, awards
 from fetch_espn_data import LEAGUE, endpoint, fetch, nfl_game_log, nfl_scoreboard
+from read_archived_recap import read_archived_audit_notes
 from render_awards import render
 from verify_weekly_lineups import TOLERANCE, audit_weeks
 
@@ -23,18 +24,35 @@ def replace_block(path, start, end, body):
     return f'{before}{start}\n{body}\n{end}{after}'
 
 
+def has_reviewed_final_recap(season, feed_path, finalization_path):
+    if not finalization_path.is_file() or not feed_path.is_file():
+        return False
+    finalized = json.loads(finalization_path.read_text(encoding='utf-8'))
+    if season != finalized['season']:
+        return False
+    feed = json.loads(feed_path.read_text(encoding='utf-8'))
+    return ((feed.get('season'), feed.get('throughWeek')) == (season, finalized['throughWeek'])
+            and {entry['title'] for entry in feed.get('awards', [])} == set(AWARDS))
+
+
 def write_displays(report, values, include_results, accept_rules=False, team_names=None):
+    feed_path = ROOT / 'awards.json'
+    # Reviewed recaps can include manual decisions the renderer cannot reproduce.
+    if has_reviewed_final_recap(report['season'], feed_path, ROOT / 'recaps' / 'finalized-awards.json'):
+        return False
+
     html, markdown, public_feed = render(report, values, include_results, accept_rules, team_names)
     displays = ((ROOT / 'fantasy-elite-awards.html', html), (ROOT / 'README.md', markdown))
     updates = [(path, replace_block(path, '<!-- BEGIN AWARDS -->', '<!-- END AWARDS -->', body))
                for path, body in displays]
     if include_results:
         # Publish only the displayed award summaries and trophy counts, never the audit.
-        updates.append((ROOT / 'awards.json', json.dumps(public_feed, indent=2, ensure_ascii=False) + '\n'))
+        updates.append((feed_path, json.dumps(public_feed, indent=2, ensure_ascii=False) + '\n'))
     for path, content in updates:
         temporary = path.with_suffix(path.suffix + '.tmp')
         temporary.write_text(content, encoding='utf-8')
         temporary.replace(path)
+    return True
 
 
 def main():
@@ -72,14 +90,14 @@ def main():
     report['rounding_tolerance_points'] = str(TOLERANCE)
     report['award_status'] = {award: value if isinstance(value, str) else 'Verified inputs'
                               for award, value in values.items()}
-    if (args.season, args.last_completed_week) == (2026, 12):
-        report['award_status']['Boom or Bust'] = 'Provisional Week 12 carryover; not recalculated'
+    report['award_status'].update(read_archived_audit_notes(args.season, args.last_completed_week))
     report['awards_using_proposed_rules'] = sorted(PROPOSED_RULES)
     args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     if not report['matchup_coverage_complete']:
         parser.exit(1, 'Incomplete matchup coverage. See the report for affected weeks.\n')
-    if args.write_displays:
-        write_displays(report, values, args.include_results, args.accept_proposed_rules, names)
+    if args.write_displays and not write_displays(
+            report, values, args.include_results, args.accept_proposed_rules, names):
+        print('Audit report written. Preserved the reviewed final awards displays and feed.')
 
 
 if __name__ == '__main__':

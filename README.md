@@ -72,7 +72,16 @@ recap remains in `recaps/` as the approved archive. The provisional awards
 from that first Week 14 publish were finalized the same day after an
 independent recomputation verified the numbers, and each award now shows
 its full podium (1st, 2nd, 3rd). Report-only runs
-and runs without `--include-results` do not update the feed. Keep previews local.
+and runs without `--include-results` do not update the feed. When the published feed matches the season and cutoff in the
+[reviewed recap record](recaps/finalized-awards.json), a refresh for that season
+still writes the audit report but leaves the HTML, README awards block, and feed
+unchanged, even with `--write-displays`. Update the record only after reviewing
+and finalizing a new recap. The current record protects the 2026 Week 14 results,
+including the manual Boom or Bust decision. Use the checked-in files under
+`recaps/` for the archived Week 12 view. The refresh identifies archived recaps
+by the season and week in each saved `*-awards.json` feed, then reads the
+matching HTML, Markdown, and optional audit notes. The calculator does not
+contain archived winners. Keep previews local.
 Review the report, HTML, README, and feed; publish the three public files together.
 Once GitHub Pages serves the new file, the portfolio reads it on page load
 without a portfolio rebuild.
@@ -94,6 +103,12 @@ membership and slots. Keep the evidence outside the repository. Missing
 bench actuals still hold both awards, and incomplete starter actuals also
 hold Coach of the Year. The optimizer uses actual fantasy points, one
 player per active slot, and ESPN slot eligibility.
+
+**Boom or Bust:** For a generated recap, subtract each team’s lowest completed
+regular-season score from its highest. The weeks do not need to be consecutive;
+the largest range wins. The award needs at least two weeks and complete,
+reconciled weekly team scores. Ties follow the review rule below. The reviewed
+2026 exception stays in the published recap; it is not a rule for later seasons.
 
 All-play uses strict outscoring, as documented. The following defaults still
 need review because they can change which team or player leads an award:
