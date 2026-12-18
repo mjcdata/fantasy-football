@@ -16,6 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'scripts'))
 from calculate_awards import Candidate, awards
 from fetch_espn_data import LEAGUE
 import refresh_awards
+import read_archived_recap
 from render_awards import render
 from verify_weekly_lineups import audit_side, audit_weeks, bye_evidence, optimal_lineup
 
@@ -96,6 +97,8 @@ class RefreshTests(unittest.TestCase):
             self.assertFalse(report['regular_season_complete'])
             self.assertEqual(report['reconciliation_counts'], {'exact': 24})
             self.assertEqual(report['award_status']['Deepest Bench'], 'Historical bench coverage unverified')
+            self.assertEqual(report['award_status']['Boom or Bust'],
+                             'Provisional Week 12 carryover; not recalculated')
             for filename, suffix in zip(display_files, ('html', 'md')):
                 expected = (repo / 'recaps' / f'week12-recap.{suffix}').read_text().rstrip()
                 rendered = (root / filename).read_text().split('<!-- BEGIN AWARDS -->\n', 1)[1]
@@ -375,11 +378,13 @@ class RefreshTests(unittest.TestCase):
         for award in ('Best Offense', 'Performance of the Year'):
             self.assertIn('Incomplete', values[award])
 
-    def test_week_12_carries_over_original_boom_or_bust(self):
+    def test_week_12_renders_archive_without_changing_the_calculation(self):
         report, games, teams = audit_weeks(2026, 12, lambda week: payload(week, current=13))
         values = awards(report, games, teams)
         html, readme, feed = render(report, values, True, team_names=teams)
-        self.assertEqual(values['Boom or Bust'][0].name, 'Reigning and Defending…')
+        self.assertEqual({winner.name for winner in values['Boom or Bust']}, {'Home', 'Away'})
+        self.assertIn('Reigning and Defending...', next(award['summary']
+                      for award in feed['awards'] if award['title'] == 'Boom or Bust'))
         self.assertNotIn('Week 12 carryover', html)
         self.assertIn("Ronnie's Remarkable Team", html)
         self.assertIn('Jahmyr Gibbs', html)
@@ -394,6 +399,23 @@ class RefreshTests(unittest.TestCase):
         self.assertIn('historical bench records may be incomplete', readme)
         self.assertIn('The widest single-team swing of the season, in back-to-back weeks', html)
         self.assertIn('86.74 one week, 197.96 the next', readme)
+
+    def test_archived_recap_is_discovered_from_feed_metadata(self):
+        with TemporaryDirectory() as sandbox:
+            root = Path(sandbox)
+            feed = {'season': 2031, 'throughWeek': 5, 'awards': []}
+            (root / 'different-awards.json').write_text(json.dumps(feed))
+            (root / 'different-recap.html').write_text('Archived HTML')
+            (root / 'different-recap.md').write_text('Archived Markdown')
+            notes = {'Boom or Bust': 'Archived audit note'}
+            (root / 'different-audit-notes.json').write_text(json.dumps(notes))
+
+            with patch.object(read_archived_recap, 'RECAPS', root):
+                self.assertEqual(read_archived_recap.read_archived_display(2031, 5),
+                                 ('Archived HTML', 'Archived Markdown', feed))
+                self.assertEqual(read_archived_recap.read_archived_audit_notes(2031, 5), notes)
+                self.assertIsNone(read_archived_recap.read_archived_display(2031, 6))
+                self.assertEqual(read_archived_recap.read_archived_audit_notes(2031, 6), {})
 
     def test_render_preserves_sections_and_withholds_unknown_results(self):
         report, games, teams = audit_weeks(2026, 2, payload)

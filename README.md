@@ -78,7 +78,10 @@ still writes the audit report but leaves the HTML, README awards block, and feed
 unchanged, even with `--write-displays`. Update the record only after reviewing
 and finalizing a new recap. The current record protects the 2026 Week 14 results,
 including the manual Boom or Bust decision. Use the checked-in files under
-`recaps/` for the archived Week 12 view. Keep previews local.
+`recaps/` for the archived Week 12 view. The refresh identifies archived recaps
+by the season and week in each saved `*-awards.json` feed, then reads the
+matching HTML, Markdown, and optional audit notes. The calculator does not
+contain archived winners. Keep previews local.
 Review the report, HTML, README, and feed; publish the three public files together.
 Once GitHub Pages serves the new file, the portfolio reads it on page load
 without a portfolio rebuild.

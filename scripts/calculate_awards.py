@@ -149,14 +149,7 @@ def awards(report, games, names):
     values['Luckiest Team'] = ranked(luck)
     values['Unluckiest Team'] = ranked(luck, high=False)
     values['Comeback Team'] = ranked(comebacks)
-    if (report['season'], last_week) == (2026, 12):
-        # Retain the requested Week 12 result as historical display copy, not a new calculation.
-        # Keep it out of the checked trophy count until the legacy inputs can be reproduced.
-        name = 'Reigning and Defending…'
-        values['Boom or Bust'] = [Candidate(None, name, f'{name} · 86.74 one week, 197.96 the next',
-                                           Decimal('111.22'), (('The bust', Decimal('86.74')),
-                                                              ('The boom', Decimal('197.96'))))]
-    elif not reconciled:
+    if not reconciled:
         values['Boom or Bust'] = 'Incomplete or unreconciled weekly team scores'
     elif last_week < 2:
         values['Boom or Bust'] = 'Requires at least two completed weeks'

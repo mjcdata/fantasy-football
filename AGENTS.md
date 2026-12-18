@@ -40,6 +40,8 @@ of this file is season-independent.
   Update the record only after a new recap is reviewed and finalized.
 - Generate Boom or Bust from each team’s highest minus lowest verified regular-
   season weekly score. Do not carry the reviewed 2026 exception into a new season.
+- Keep historical winners and carryover notes in the recap files, not in the
+  calculation, renderer, or refresh script.
 
 ## ESPN API gotchas
 

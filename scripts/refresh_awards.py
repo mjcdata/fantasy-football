@@ -8,6 +8,7 @@ from pathlib import Path
 
 from calculate_awards import AWARDS, PROPOSED_RULES, awards
 from fetch_espn_data import LEAGUE, endpoint, fetch, nfl_game_log, nfl_scoreboard
+from read_archived_recap import read_archived_audit_notes
 from render_awards import render
 from verify_weekly_lineups import TOLERANCE, audit_weeks
 
@@ -89,8 +90,7 @@ def main():
     report['rounding_tolerance_points'] = str(TOLERANCE)
     report['award_status'] = {award: value if isinstance(value, str) else 'Verified inputs'
                               for award, value in values.items()}
-    if (args.season, args.last_completed_week) == (2026, 12):
-        report['award_status']['Boom or Bust'] = 'Provisional Week 12 carryover; not recalculated'
+    report['award_status'].update(read_archived_audit_notes(args.season, args.last_completed_week))
     report['awards_using_proposed_rules'] = sorted(PROPOSED_RULES)
     args.report.write_text(json.dumps(report, indent=2, sort_keys=True) + '\n', encoding='utf-8')
     if not report['matchup_coverage_complete']:
