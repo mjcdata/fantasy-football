@@ -170,7 +170,7 @@ def render(report, values, include_results, accept_rules=False, team_names=None)
         performance=cards['Performance of the Year'],
         scoring=group('Best Offense', 'Best Defense', 'Best Kicker'),
         coaching=group('Coach of the Year', 'Deepest Bench'),
-        fortune=group('Luckiest Team', 'Unluckiest Team'),
+        fortune=group('Overachiever Award', 'Underachiever Award'),
         swings=group('Comeback Team', 'Boom or Bust'),
         games=group('Beatdown of the Year', 'Nail-biter of the Year'), worst=cards['Worst Week'],
     ).rstrip()
@@ -191,8 +191,8 @@ def render_candidate(award, candidate, week, game_scale, values):
         return title + donut(candidate.stat)
     if award == 'Comeback Team':
         return title + half_records(candidate.halves)
-    if award in ('Luckiest Team', 'Unluckiest Team'):
-        color = 'green' if award == 'Luckiest Team' else 'red'
+    if award in ('Overachiever Award', 'Underachiever Award'):
+        color = 'green' if award == 'Overachiever Award' else 'red'
         return (title + bars(candidate.bars, week, (color, 'muted')) +
                 f'<p class="delta">{candidate.stat:+.2f} wins</p>')
     if award == 'Deepest Bench':

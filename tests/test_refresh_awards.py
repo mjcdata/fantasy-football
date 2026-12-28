@@ -417,6 +417,22 @@ class RefreshTests(unittest.TestCase):
                 self.assertIsNone(read_archived_recap.read_archived_display(2031, 6))
                 self.assertEqual(read_archived_recap.read_archived_audit_notes(2031, 6), {})
 
+    def test_overachievement_award_names_across_generated_and_saved_displays(self):
+        report, games, teams = audit_weeks(2026, 2, payload)
+        values = awards(report, games, teams)
+        html, readme, _ = render(report, values, True, team_names=teams)
+        expected = {'Overachiever Award', 'Underachiever Award'}
+        self.assertTrue(expected.issubset(values))
+        for title in expected:
+            self.assertIn(f'class="award-name">{title}</p>', html)
+            self.assertIn(f'| {title} |', readme)
+        root = Path(__file__).resolve().parents[1]
+        for path in ('awards.json', 'recaps/week12-awards.json'):
+            feed = json.loads((root / path).read_text())
+            titles = {award['title'] for award in feed['awards']}
+            self.assertTrue(expected.issubset(titles))
+            self.assertEqual(len(titles), 13)
+
     def test_render_preserves_sections_and_withholds_unknown_results(self):
         report, games, teams = audit_weeks(2026, 2, payload)
         values = awards(report, games, teams)
