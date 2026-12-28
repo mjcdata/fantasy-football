@@ -27,8 +27,8 @@ podium (1st · 2nd · 3rd).
 | Best Defense | Ronnie&#x27;s Remarkable Team · 135.00 points · The Empire · 124.00 · High Rollers · 112.00 |
 | Best Kicker | Thunderboltz · 150.00 points · BearRillas · 138.00 · High Rollers · 130.00 |
 | Coach of the Year | Ronnie&#x27;s Remarkable Team · 89.8% lineup efficiency · Reigning and Defending... · 88.4% · BearRillas · 88.2% |
-| Luckiest Team | High Rollers · 10 wins vs 7.00 expected (+3.00) · Anthony&#x27;s Awesome Team · +1.67 · Thunderboltz and Ronnie&#x27;s Remarkable Team tied · +0.78 |
-| Unluckiest Team | The Lemon Pepper Steppers · 4 wins vs 6.78 expected (−2.78) · Ascend with Me · −2.22 · Reigning and Defending... · −0.88 |
+| Overachiever | High Rollers · 10 wins vs 7.00 expected (+3.00) · Anthony&#x27;s Awesome Team · +1.67 · Thunderboltz and Ronnie&#x27;s Remarkable Team tied · +0.78 |
+| Underachiever | The Lemon Pepper Steppers · 4 wins vs 6.78 expected (−2.78) · Ascend with Me · −2.22 · Reigning and Defending... · −0.88 |
 | Comeback Team | Thunderboltz · 3-4 → 6-1 (+3) · The Empire and Reigning and Defending... tied · 3-4 → 5-2 (+2) · no distinct 3rd |
 | Boom or Bust | Reigning and Defending... · 111.22-point range (86.74 Week 1 to 197.96 Week 8) · Ascend with Me · 114.42 · The Empire · 104.00 |
 | Performance of the Year | Jahmyr Gibbs (The Empire) · 48.20, Week 12 · Christian McCaffrey (The Lemon Pepper Steppers) · 46.30, Week 10 · Tetairoa McMillan (Reigning and Defending...) · 45.20, Week 4 |

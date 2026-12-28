@@ -6,8 +6,8 @@
 | Best Defense | The Empire — 112.00 D/ST points |
 | Best Kicker | Thunderboltz — 139.00 kicker points |
 | Coach of the Year | Ronnie's Remarkable Team — 89.1% lineup efficiency |
-| Luckiest Team | High Rollers — 8 wins vs 6.11 expected |
-| Unluckiest Team | The Lemon Pepper Steppers — 4-8 vs 6.00 expected |
+| Overachiever | High Rollers — 8 wins vs 6.11 expected |
+| Underachiever | The Lemon Pepper Steppers — 4-8 vs 6.00 expected |
 | Comeback Team | Reigning and Defending... — 2-4 first half, 5-1 second half |
 | Boom or Bust | Reigning and Defending... — 86.74 one week, 197.96 the next |
 | Performance of the Year | Jahmyr Gibbs — 48.2 points, Week 12 (Thanksgiving) |
@@ -16,4 +16,4 @@
 | Deepest Bench | BearRillas — 738.80 bench points |
 | Worst Week | Ascend with Me — 20.30 points, Week 9 |
 
-This page preserves the original Week 12 recap. ESPN’s historical bench records may be incomplete, and the refresh counts only confirmed bye-week blanks as zero. The recap carries over its original results, including Best Offense, Performance of the Year, Coach of the Year, and Deepest Bench. Those figures were not independently verified by the refresh. The separate audit also calculated a different Unluckiest Team result.
+This page preserves the original Week 12 results with updated award names. ESPN’s historical bench records may be incomplete, and the refresh counts only confirmed bye-week blanks as zero. The recap carries over its original results, including Best Offense, Performance of the Year, Coach of the Year, and Deepest Bench. Those figures were not independently verified by the refresh. The separate audit also calculated a different Underachiever result.
