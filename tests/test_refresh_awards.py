@@ -421,7 +421,7 @@ class RefreshTests(unittest.TestCase):
         report, games, teams = audit_weeks(2026, 2, payload)
         values = awards(report, games, teams)
         html, readme, _ = render(report, values, True, team_names=teams)
-        expected = {'Overachiever', 'Underachiever'}
+        expected = {'Overachiever Award', 'Underachiever Award'}
         self.assertTrue(expected.issubset(values))
         for title in expected:
             self.assertIn(f'class="award-name">{title}</p>', html)

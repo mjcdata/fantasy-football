@@ -7,7 +7,7 @@ from typing import Optional
 
 AWARDS = (
     'Best Offense', 'Best Defense', 'Best Kicker', 'Coach of the Year',
-    'Overachiever', 'Underachiever', 'Comeback Team', 'Boom or Bust',
+    'Overachiever Award', 'Underachiever Award', 'Comeback Team', 'Boom or Bust',
     'Performance of the Year', 'Beatdown of the Year', 'Nail-biter of the Year',
     'Deepest Bench', 'Worst Week',
 )
@@ -146,8 +146,8 @@ def awards(report, games, names):
             values[award] = ranked(scoring[award])
     values['Performance of the Year'] = (ranked(performances) if complete_starters
                                         else 'Incomplete or unreconciled starter actuals')
-    values['Overachiever'] = ranked(luck)
-    values['Underachiever'] = ranked(luck, high=False)
+    values['Overachiever Award'] = ranked(luck)
+    values['Underachiever Award'] = ranked(luck, high=False)
     values['Comeback Team'] = ranked(comebacks)
     if not reconciled:
         values['Boom or Bust'] = 'Incomplete or unreconciled weekly team scores'
